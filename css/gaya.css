@@ -140,6 +140,12 @@ details{border-top:1px solid var(--garis)}summary{cursor:pointer;min-height:44px
 .baris{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.baris select{flex:1 1 220px;min-width:0;max-width:100%}
 .hasil{display:grid;grid-template-columns:62px minmax(0,1fr) 52px;gap:12px;align-items:center;padding:7px 0}
 
+.semester{border:0;padding:0;margin:0 0 14px}.semester legend{font-weight:650;padding:0 0 4px}
+.cek input[type=number],.cek select{width:88px;height:40px;min-height:40px;padding:6px 8px;font-size:16px;flex:none;accent-color:auto}
+.ringkas{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:0 0 16px;padding:0;list-style:none}
+.ringkas b{display:block;font:400 30px/1.2 var(--judul);color:var(--hijau)}.ringkas li{font-size:14px;color:var(--redup);line-height:1.35}
+.akui{border-top:1px solid var(--garis);padding:10px 0;font-size:15px;line-height:1.45}.akui small{display:block;font-size:14px;color:var(--redup)}
+
 /* buku */
 .bab{display:grid;grid-template-columns:260px minmax(0,860px);gap:48px;align-items:start}
 .sisi{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow-y:auto;font-size:15px}
@@ -165,6 +171,7 @@ figure{margin:24px 0}figure img{width:100%;height:auto;background:#fff;border-ra
 #hasil a{display:block;padding:10px;border-radius:8px;text-decoration:none;color:var(--tinta);line-height:1.4}#hasil a:hover,#hasil a:focus{background:var(--muka2)}
 #hasil small{display:block;color:var(--redup);font-size:14px}#hasil h3{font-size:14px;color:var(--redup);margin:14px 10px 2px}mark{background:light-dark(#ffe0bf,#6b4316);color:inherit;border-radius:3px}
 
+@media(max-width:1400px){.merek span{display:none}}
 @media(max-width:1180px){
   #b-menu{display:block}
   #menu{display:none;position:absolute;top:100%;left:0;right:0;background:var(--muka);border-bottom:1px solid var(--garis);padding:8px 16px;flex-direction:column}

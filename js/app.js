@@ -41,6 +41,7 @@
         <a href="#katalog"><b>Cari mata kuliah</b><span>Seluruh mata kuliah wajib dan pilihan, lengkap dengan Sub-CPMK.</span></a>
         <a href="#rencana"><b>Susun rencana studi</b><span>Periksa prasyarat, batas SKS, trek, dan blok pilihan.</span></a>
         <a href="#hitung"><b>Hitung capaian</b><span>Masukkan skor CPMK dan lihat capaian CPL.</span></a>
+        <a href="#ekuivalensi"><b>Cek ekuivalensi 2022</b><span>Padanan mata kuliah Kurikulum 2022 dan sisa yang perlu ditempuh.</span></a>
         <a href="#buku"><b>Baca isi buku</b><span>Tahapan perumusan, pemetaan, penilaian, mutu, dan lampiran.</span></a>
         ${FORM ? '<a href="#saran"><b>Beri saran</b><span>Sampaikan masukan tentang kurikulum kepada program studi.</span></a>' : ''}
       </div>`;
@@ -151,6 +152,7 @@
       <dt>Kategori</dt><dd>${esc(m.kat)}${m.bid ? ', bidang ' + esc(m.bid) : ''}</dd>
       <dt>Prasyarat</dt><dd>${m.pr.length ? m.pr.map(p => taut(MK[p])).join('<br>') : esc(m.pra || 'Tidak ada')}</dd>
       ${lj.length ? `<dt>Lanjutan</dt><dd>${lj.map(taut).join('<br>')}</dd>` : ''}
+      ${asalMK(k) ? `<dt>Padanan 2022</dt><dd>${esc(asalMK(k))} (<a href="#ekuivalensi">lihat aturan</a>)</dd>` : ''}
       ${m.prof ? `<dt>Profesi terkait</dt><dd>${esc(m.prof)}</dd>` : ''}
       <dt>Bobot CPL</dt><dd>${cpl.map(([c, b]) => `${c} ${b}%`).join(', ')}</dd>
       ${m.bk.length ? `<dt>Bahan kajian</dt><dd>${m.bk.map(b => b + (DATA.bk[b] ? ' ' + esc(DATA.bk[b]) : '')).join('<br>')}</dd>` : ''}
@@ -238,6 +240,78 @@
       <p>Hasil ini adalah capaian sementara dari mata kuliah yang dimasukkan, bukan nilai resmi.</p>`;
   }
 
+  /* ---------- Ekuivalensi Kurikulum 2022 ---------- */
+  const asal22 = DATA.ek.flatMap((e, i) => e.a.map((a, j) => ({ ...a, id: i + '-' + j })));
+  const E = ambil('ekuivalensi', {});           // id mata kuliah 2022 -> SKS pada transkrip
+  const asalMK = k => DATA.ek.filter(e => e.t.includes(k)).map(e => e.a.map(a => a.n).join(' + ')).join(' atau ');
+  function akui(pilih) {
+    const h = { penuh: [], tugas: [], tinjau: [], sisa: [], lebih: [], sks22: 0 };
+    const sks = l => l.reduce((a, k) => a + MK[k].sks, 0);
+    let magang = 0, pilihan = 0; const terpakai = new Set();
+    DATA.ek.forEach((e, i) => {
+      const ada = e.a.map((a, j) => pilih[i + '-' + j]).filter(v => v > 0), n = ada.reduce((a, v) => a + v, 0);
+      if (!ada.length) return;
+      h.sks22 += n;
+      const x = { t: e.t, asal: e.a.filter((a, j) => pilih[i + '-' + j] > 0).map(a => a.n).join(' + '), at: e.at, sks: sks(e.t) };
+      if (e.j === 'magang') { magang += n; return; }
+      if (e.j === 'pilihan') { pilihan += n; return; }
+      e.t.forEach(k => terpakai.add(k));
+      if (e.j === 'tinjau') h.tinjau.push({ ...x, ket: e.at });
+      else if (ada.length < e.a.length) h.tinjau.push({ ...x, ket: 'Belum lulus: ' + e.a.filter((a, j) => !(pilih[i + '-' + j] > 0)).map(a => a.n).join(', ') + '. ' + e.at });
+      else {
+        const beda = n - x.sks;
+        if (beda < 0) h.tugas.push({ ...x, ket: `Kurang ${-beda} SKS. ${e.at}` }); else h.penuh.push({ ...x, ket: e.at });
+        if (beda > 0) h.lebih.push({ asal: x.asal, sks: beda });
+      }
+    });
+    // Magang dan blok pilihan diakui sebagian menurut SKS yang sudah ditempuh.
+    const bagi = (kode, n, nama) => {
+      const penuh = sks(kode), d = Math.min(n, penuh);
+      kode.forEach(k => terpakai.add(k));
+      if (d) h.penuh.push({ t: kode, sks: d, asal: nama, ket: `Diakui ${d} dari ${penuh} SKS` });
+      if (penuh > d) h.sisa.push({ t: kode, sks: penuh - d, ket: d ? `Sisa dari ${penuh} SKS` : '' });
+      if (n > penuh) h.lebih.push({ asal: nama, sks: n - penuh });
+    };
+    if (magang) bagi(['MK38'], magang, 'Magang');
+    if (pilihan) bagi(['MK39', 'MK42'], pilihan, 'Mata kuliah lintas prodi');
+    DATA.mk.forEach(m => { if (!terpakai.has(m.k)) h.sisa.push({ t: [m.k], sks: m.sks, ket: DATA.baru.includes(m.k) && !['MK39', 'MK42'].includes(m.k) ? 'Mata kuliah baru, belum ada padanan 2022' : '' }); });
+    h.sisa.sort((a, b) => MK[a.t[0]].smt - MK[b.t[0]].smt || a.t[0].localeCompare(b.t[0]));
+    h.jml = Object.fromEntries(['penuh', 'tugas', 'tinjau', 'sisa', 'lebih'].map(k => [k, h[k].reduce((a, x) => a + x.sks, 0)]));
+    return h;
+  }
+  const UE = !PENGATURAN.ekuivalensiUsulan ? '' : '<p class="catat"><b>Usulan.</b> Tabel ekuivalensi dan aturan pengakuan di halaman ini masih berupa usulan rancangan, belum menjadi keputusan program studi. Pengakuan resmi ditetapkan program studi berdasarkan transkrip.</p>';
+  function ekuivalensi() {
+    simpan('ekuivalensi', E);
+    const h = akui(E), smt = [...new Set(asal22.map(a => a.s))].sort();
+    const isian = a => {
+      const v = E[a.id];
+      if (!v || a.k && a.k.length === 1) return `${a.k ? a.k.join(' atau ') : a.r.join('–')} SKS`;
+      return a.k ? `<select data-esks="${a.id}" data-f="k${a.id}" aria-label="SKS ${esc(a.n)} pada transkrip">${a.k.map(k => `<option${k === v ? ' selected' : ''}>${k}</option>`).join('')}</select> SKS`
+        : `<input type="number" min="${a.r[0]}" max="${a.r[1]}" value="${v}" data-esks="${a.id}" data-f="k${a.id}" aria-label="SKS ${esc(a.n)} pada transkrip"> SKS`;
+    };
+    const baris = x => `<div class="akui"><b>${x.sks} SKS</b> ${x.t.map(k => taut(MK[k])).join(', ')}${x.asal ? `<small>Dari ${esc(x.asal)}</small>` : ''}${x.ket ? `<small>${esc(x.ket)}</small>` : ''}</div>`;
+    const buka = $$('details[data-e]', isi), terbuka = buka.length ? buka.filter(d => d.open).map(d => d.dataset.e) : ['penuh', 'tugas', 'tinjau'];
+    const grup = (k, judul, ket) => h[k].length ? `<details data-e="${k}"${terbuka.includes(k) ? ' open' : ''}><summary>${judul}: ${h.jml[k]} SKS</summary><p>${ket}</p>${h[k].map(baris).join('')}</details>` : '';
+    isi.innerHTML = `<h1>Ekuivalensi Kurikulum 2022</h1><p class="lead">Lihat padanan mata kuliah Kurikulum 2022 di Kurikulum 2027, lalu periksa mata kuliah yang dapat diakui dan yang masih perlu ditempuh.</p>${UE}
+      <p>Angkatan 2026 dan sebelumnya tetap memakai Kurikulum 2022 sampai lulus, kecuali memilih pindah dengan persetujuan program studi. Selengkapnya ada di <a href="#bab-18-3">Bab 18</a>.</p>
+      <h2>Cek pengakuan mata kuliah</h2>
+      <div class="baris" style="margin-bottom:18px"><button type="button" data-aksi="e14" data-f="e1">Tandai semester 1 sampai 4</button><button type="button" data-aksi="ekosong" data-f="e2">Kosongkan</button></div>
+      <div class="dua" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+      <section class="panel"><h2>Sudah lulus di Kurikulum 2022</h2><p>Bila ada pilihan SKS, sesuaikan dengan transkrip.</p>${smt.map(s => `<fieldset class="semester"><legend>Semester ${s}</legend>${asal22.filter(a => a.s === s).map(a => `<div class="cek"><input type="checkbox" id="e${a.id}" data-e22="${a.id}" data-f="e${a.id}"${E[a.id] ? ' checked' : ''}><span><label for="e${a.id}">${esc(a.n)}</label></span>${isian(a)}</div>`).join('')}</fieldset>`).join('')}</section>
+      <section class="panel"><h2>Hasil di Kurikulum 2027</h2>${h.sks22 ? `
+        <ul class="ringkas" aria-live="polite"><li><b>${h.jml.penuh}</b>SKS diakui</li><li><b>${h.jml.tugas}</b>SKS diakui dengan tugas tambahan</li><li><b>${h.jml.tinjau}</b>SKS perlu ditinjau</li><li><b>${h.jml.sisa}</b>SKS masih ditempuh</li></ul>
+        <p>Jumlah keempatnya 144 SKS. SKS Kurikulum 2022 yang ditandai: ${h.sks22}.</p>
+        ${grup('penuh', 'Diakui', 'SKS dan capaiannya terpenuhi menurut tabel ekuivalensi.')}
+        ${grup('tugas', 'Diakui dengan tugas tambahan', 'SKS 2022 lebih kecil daripada SKS 2027, sehingga ada kekurangan yang dipenuhi lewat tugas.')}
+        ${grup('tinjau', 'Perlu ditinjau program studi', 'Belum dapat dipastikan dari tabel, karena pasangannya belum lengkap atau harus dipetakan per CPMK.')}
+        ${grup('sisa', 'Masih ditempuh', 'Mata kuliah Kurikulum 2027 yang belum terpenuhi.')}
+        ${h.lebih.length ? `<details data-e="lebih"${terbuka.includes('lebih') ? ' open' : ''}><summary>Kelebihan SKS: ${h.jml.lebih} SKS</summary><p>Tetap tercatat di transkrip dan tidak mengurangi SKS yang masih ditempuh pada hitungan ini.</p>${h.lebih.map(x => `<div class="akui"><b>${x.sks} SKS</b> dari ${esc(x.asal)}</div>`).join('')}</details>` : ''}
+        <p style="margin-top:16px"><button type="button" class="utama" data-aksi="erencana" data-f="e3">Lanjutkan ke Rencana studi</button></p><p>Mata kuliah yang diakui penuh atau dengan tugas tambahan akan ditandai lulus di sana, menggantikan tanda yang sudah ada.</p>` : '<p>Tandai mata kuliah yang sudah lulus untuk melihat hasilnya.</p>'}</section></div>
+      <h2>Tabel ekuivalensi</h2>
+      <label>Cari mata kuliah 2022 atau 2027<input type="search" id="cari-ek" style="display:block;width:min(100%,420px);margin:4px 0 14px;font-size:16px" placeholder="Misalnya matematika, MK19"></label>
+      <div class="scroll"><table class="stack"><thead><tr><th scope="col">Kurikulum 2022</th><th scope="col" class="c">SKS</th><th scope="col">Kurikulum 2027</th><th scope="col" class="c">SKS</th><th scope="col">Aturan pengakuan</th></tr></thead><tbody id="tabel-ek">${DATA.ekv.map(r => `<tr><td><b>${esc(r[0])}</b></td><td class="c" data-l="SKS 2022">${esc(r[1])}</td><td data-l="Kurikulum 2027">${esc(r[2]).replace(/MK\d\d/g, k => `<a href="#${k.toLowerCase()}">${k}</a>`)}</td><td class="c" data-l="SKS 2027">${esc(r[3])}</td><td data-l="Aturan">${esc(r[4])}</td></tr>`).join('')}</tbody></table></div><p id="ek-kosong" hidden>Tidak ada mata kuliah yang cocok.</p>`;
+  }
+
   /* ---------- Isi buku ---------- */
   const bagian = [...new Set(BUKU.map(b => b.bag))];
   function buku() {
@@ -307,8 +381,8 @@
   const bukaCari = () => { if (!cari.open) cari.showModal(); $('#q').select(); tampilCari(); };
 
   /* ---------- Rute ---------- */
-  const halaman = { beranda, capaian, katalog, rencana, hitung, buku, ...(FORM && { saran }) };
-  const judul = { beranda: 'Peta kurikulum', capaian: 'Capaian', katalog: 'Mata kuliah', rencana: 'Rencana studi', hitung: 'Hitung capaian', buku: 'Isi buku', saran: 'Saran dan masukan' };
+  const halaman = { beranda, capaian, katalog, rencana, hitung, ekuivalensi, buku, ...(FORM && { saran }) };
+  const judul = { beranda: 'Peta kurikulum', capaian: 'Capaian', katalog: 'Mata kuliah', rencana: 'Rencana studi', hitung: 'Hitung capaian', ekuivalensi: 'Ekuivalensi', buku: 'Isi buku', saran: 'Saran dan masukan' };
   let kini = '';
   const ulang = fn => { const f = document.activeElement?.dataset?.f; fn(); if (f) $(`[data-f="${f}"]`)?.focus({ preventScroll: true }); };
   function rute() {
@@ -364,6 +438,9 @@
     else if (d.aksi === 'isi') { isiOtomatis(); ulang(rencana); }
     else if (d.aksi === 'tambah') { const k = $('#tambah').value; if (k) H.push({ k, s: {} }); ulang(hitung); }
     else if (d.aksi === 'kosong') { H = []; ulang(hitung); }
+    else if (d.aksi === 'e14') { asal22.filter(a => a.s <= 4).forEach(a => { E[a.id] ??= a.k[0]; }); ulang(ekuivalensi); }
+    else if (d.aksi === 'ekosong') { Object.keys(E).forEach(k => delete E[k]); ulang(ekuivalensi); }
+    else if (d.aksi === 'erencana') { const h = akui(E), sisa = new Set(h.sisa.flatMap(x => x.t)); R.lulus = [...h.penuh, ...h.tugas].flatMap(x => x.t).filter(k => !sisa.has(k)); R.ambil = []; simpan('rencana', R); location.hash = 'rencana'; }
     else if (b.id === 'b-cari') bukaCari();
     else if (b.id === 'b-menu') b.setAttribute('aria-expanded', $('#menu').classList.toggle('buka'));
     else if (b.id === 'b-tema') { const r = document.documentElement, gelap = getComputedStyle(r).colorScheme === 'dark' || getComputedStyle(r).colorScheme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = gelap ? 'light' : 'dark'; simpan('tema', r.dataset.theme); }
@@ -374,6 +451,8 @@
     else if (d.r) { R[d.r] = d.r === 'pola' ? v : +v; ulang(rencana); }
     else if (d.lulus) { R.lulus = e.target.checked ? [...R.lulus, d.lulus] : R.lulus.filter(k => k !== d.lulus); ulang(rencana); }
     else if (d.ambil) { R.ambil = e.target.checked ? [...R.ambil, d.ambil] : R.ambil.filter(k => k !== d.ambil); ulang(rencana); }
+    else if (d.e22) { const a = asal22.find(x => x.id === d.e22); if (e.target.checked) E[a.id] = a.k ? a.k[0] : a.r[0]; else delete E[a.id]; ulang(ekuivalensi); }
+    else if (d.esks) { const a = asal22.find(x => x.id === d.esks); E[a.id] = a.r ? Math.min(a.r[1], Math.max(a.r[0], Math.round(+v) || a.r[0])) : +v; ulang(ekuivalensi); }
     else if (d.p7) { R.p7[+d.p7] = v; ulang(rencana); }
     else if ('p8' in d) { R.p8 = v; ulang(rencana); }
     else if (e.target.id === 'ke-bab') location.hash = v;
@@ -383,6 +462,7 @@
     if (d.saring === 'q') { saring.q = e.target.value; isiKatalog(); }
     else if (d.h) { const n = e.target.valueAsNumber; if (Number.isNaN(n)) delete H[+d.h].s[d.c]; else H[+d.h].s[d.c] = n; e.target.setCustomValidity(n < 0 || n > 100 ? 'Skor 0 sampai 100' : ''); hasilHitung(); }
     else if (e.target.id === 'q') tampilCari();
+    else if (e.target.id === 'cari-ek') { const w = e.target.value.toLowerCase().trim(), l = $$('#tabel-ek tr'); l.forEach(r => { r.hidden = !r.textContent.toLowerCase().includes(w); }); $('#ek-kosong').hidden = l.some(r => !r.hidden); }
   });
   $('.cari-atas').addEventListener('submit', e => { if (e.submitter?.value === 'x' && document.activeElement !== $('#q')) return; e.preventDefault(); const a = $('#hasil a'); if (a) a.click(); });
   const tunjuk = e => { const k = e.target.closest?.('.kot'); warnai(k?.dataset.mk); };

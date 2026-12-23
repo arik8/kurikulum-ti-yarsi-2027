@@ -6884,6 +6884,613 @@ const DATA = {
 "Mata kuliah baru; wajib hanya bagi mahasiswa yang pindah ke Kurikulum 2027"
 ]
 ],
+"baru": [
+"MK11",
+"MK26",
+"MK31",
+"MK34",
+"MK39",
+"MK40",
+"MK42"
+],
+"ek": [
+{
+"a": [
+{
+"n": "Agama 1",
+"s": 1,
+"k": [
+2
+],
+"r": null
+}
+],
+"t": [
+"MK01"
+],
+"j": "tetap",
+"at": "Setara"
+},
+{
+"a": [
+{
+"n": "Agama 2",
+"s": 2,
+"k": [
+1
+],
+"r": null
+}
+],
+"t": [
+"MK09"
+],
+"j": "tetap",
+"at": "Setara"
+},
+{
+"a": [
+{
+"n": "Agama 3",
+"s": 3,
+"k": [
+1
+],
+"r": null
+}
+],
+"t": [
+"MK17"
+],
+"j": "tetap",
+"at": "Setara"
+},
+{
+"a": [
+{
+"n": "Agama 4",
+"s": 4,
+"k": [
+1
+],
+"r": null
+}
+],
+"t": [
+"MK24"
+],
+"j": "tetap",
+"at": "Setara"
+},
+{
+"a": [
+{
+"n": "Agama Prodi 1",
+"s": 5,
+"k": [
+1
+],
+"r": null
+},
+{
+"n": "Agama Prodi 2",
+"s": 6,
+"k": [
+1
+],
+"r": null
+},
+{
+"n": "Agama Prodi 3",
+"s": 7,
+"k": [
+1
+],
+"r": null
+}
+],
+"t": [
+"MK32"
+],
+"j": "tetap",
+"at": "Lulus ketiganya; kelebihan 2 SKS diakui sebagai pilihan"
+},
+{
+"a": [
+{
+"n": "Pancasila",
+"s": 1,
+"k": [
+2
+],
+"r": null
+}
+],
+"t": [
+"MK02"
+],
+"j": "tetap",
+"at": "Setara"
+},
+{
+"a": [
+{
+"n": "Kewarganegaraan",
+"s": 2,
+"k": [
+2
+],
+"r": null
+}
+],
+"t": [
+"MK10"
+],
+"j": "tetap",
+"at": "Setara"
+},
+{
+"a": [
+{
+"n": "Bahasa Indonesia",
+"s": 1,
+"k": [
+2
+],
+"r": null
+}
+],
+"t": [
+"MK03"
+],
+"j": "tetap",
+"at": "Setara"
+},
+{
+"a": [
+{
+"n": "Bahasa Inggris",
+"s": 1,
+"k": [
+2
+],
+"r": null
+}
+],
+"t": [
+"MK04"
+],
+"j": "tetap",
+"at": "Setara"
+},
+{
+"a": [
+{
+"n": "Literasi Digital",
+"s": 1,
+"k": [
+4
+],
+"r": null
+}
+],
+"t": [
+"MK05"
+],
+"j": "tetap",
+"at": "Kelebihan 2 SKS diakui"
+},
+{
+"a": [
+{
+"n": "Dasar-Dasar Pemrograman",
+"s": 1,
+"k": [
+4
+],
+"r": null
+},
+{
+"n": "Pemrograman Berorientasi Objek",
+"s": 2,
+"k": [
+5
+],
+"r": null
+}
+],
+"t": [
+"MK06",
+"MK13"
+],
+"j": "tetap",
+"at": "Setara bila lulus keduanya; kelebihan 1 SKS diakui; bila baru lulus satu, dipetakan per CPMK"
+},
+{
+"a": [
+{
+"n": "Matematika Diskrit",
+"s": 1,
+"k": [
+4
+],
+"r": null
+},
+{
+"n": "Matematika Komputer",
+"s": 2,
+"k": [
+4
+],
+"r": null
+}
+],
+"t": [
+"MK07",
+"MK12",
+"MK08"
+],
+"j": "tetap",
+"at": "Lulus keduanya; kekurangan 1 SKS dipenuhi lewat tugas tambahan"
+},
+{
+"a": [
+{
+"n": "Basis Data",
+"s": 2,
+"k": [
+4
+],
+"r": null
+}
+],
+"t": [
+"MK14"
+],
+"j": "tetap",
+"at": "Kelebihan 1 SKS diakui"
+},
+{
+"a": [
+{
+"n": "Organisasi dan Arsitektur Komputer",
+"s": 2,
+"k": [
+4
+],
+"r": null
+},
+{
+"n": "Sistem Operasi",
+"s": 3,
+"k": [
+3
+],
+"r": null
+}
+],
+"t": [
+"MK19"
+],
+"j": "tetap",
+"at": "Lulus keduanya; bila baru lulus satu, mengambil modul kekurangannya"
+},
+{
+"a": [
+{
+"n": "Statistika dan Probabilitas",
+"s": 3,
+"k": [
+3
+],
+"r": null
+}
+],
+"t": [
+"MK15"
+],
+"j": "tetap",
+"at": "Diakui; kekurangan 1 SKS dipenuhi lewat tugas praktikum analitik data"
+},
+{
+"a": [
+{
+"n": "Desain dan Pemrograman Web",
+"s": 3,
+"k": [
+4
+],
+"r": null
+}
+],
+"t": [
+"MK21"
+],
+"j": "tetap",
+"at": "Kelebihan 1 SKS diakui"
+},
+{
+"a": [
+{
+"n": "Interaksi Manusia Komputer",
+"s": 3,
+"k": [
+3
+],
+"r": null
+}
+],
+"t": [
+"MK22"
+],
+"j": "tetap",
+"at": "Setara"
+},
+{
+"a": [
+{
+"n": "Struktur Data dan Desain Pola",
+"s": 3,
+"k": [
+4
+],
+"r": null
+}
+],
+"t": [
+"MK20"
+],
+"j": "tetap",
+"at": "Setara"
+},
+{
+"a": [
+{
+"n": "Desain dan Analisis Algoritma",
+"s": 3,
+"k": [
+3
+],
+"r": null
+}
+],
+"t": [
+"MK28"
+],
+"j": "tetap",
+"at": "Setara"
+},
+{
+"a": [
+{
+"n": "Riset dan Pengembangan",
+"s": 4,
+"k": [
+4
+],
+"r": null
+}
+],
+"t": [
+"MK23",
+"MK35"
+],
+"j": "tetap",
+"at": "Setara; kekurangan 2 SKS dipenuhi lewat tugas tambahan"
+},
+{
+"a": [
+{
+"n": "Kewirausahaan Teknologi Informasi",
+"s": 4,
+"k": [
+2
+],
+"r": null
+}
+],
+"t": [
+"MK25"
+],
+"j": "tetap",
+"at": "Setara; kekurangan 1 SKS dipenuhi lewat tugas prototipe"
+},
+{
+"a": [
+{
+"n": "Pemrograman Berbasis Platform",
+"s": 4,
+"k": [
+3
+],
+"r": null
+}
+],
+"t": [
+"MK29"
+],
+"j": "tetap",
+"at": "Setara"
+},
+{
+"a": [
+{
+"n": "Kecerdasan Buatan",
+"s": 4,
+"k": [
+3,
+4
+],
+"r": null
+}
+],
+"t": [
+"MK18"
+],
+"j": "tetap",
+"at": "Setara"
+},
+{
+"a": [
+{
+"n": "Dasar-Dasar Jaringan",
+"s": 4,
+"k": [
+4
+],
+"r": null
+}
+],
+"t": [
+"MK27"
+],
+"j": "tetap",
+"at": "Kelebihan 1 SKS diakui"
+},
+{
+"a": [
+{
+"n": "Pemrosesan Data Terdistribusi",
+"s": 4,
+"k": [
+3
+],
+"r": null
+}
+],
+"t": [
+"MK36"
+],
+"j": "tetap",
+"at": "Setara"
+},
+{
+"a": [
+{
+"n": "Keterampilan Profesional Muslim",
+"s": 5,
+"k": [
+2,
+3
+],
+"r": null
+}
+],
+"t": [
+"MK41"
+],
+"j": "tetap",
+"at": "Setara; bila 2 SKS, kekurangan 1 SKS dipenuhi lewat tugas tambahan"
+},
+{
+"a": [
+{
+"n": "Mata kuliah lintas prodi",
+"s": 5,
+"k": null,
+"r": [
+2,
+12
+]
+}
+],
+"t": [
+"MK39",
+"MK42"
+],
+"j": "pilihan",
+"at": "Diakui sebagai MK pilihan sesuai jumlah SKS"
+},
+{
+"a": [
+{
+"n": "Kuliah Kerja Nyata",
+"s": 7,
+"k": [
+3,
+4
+],
+"r": null
+}
+],
+"t": [
+"MK33"
+],
+"j": "tetap",
+"at": "Setara; bila 4 SKS, kelebihan 1 SKS diakui"
+},
+{
+"a": [
+{
+"n": "Blok trek peminatan",
+"s": 5,
+"k": null,
+"r": [
+18,
+20
+]
+}
+],
+"t": [
+"MK30",
+"MK37"
+],
+"j": "tinjau",
+"at": "Dipetakan per CPMK; kelebihan SKS diakui sebagai MK pilihan"
+},
+{
+"a": [
+{
+"n": "Magang reguler",
+"s": 6,
+"k": [
+2
+],
+"r": null
+}
+],
+"t": [
+"MK38"
+],
+"j": "magang",
+"at": "Diakui 2 SKS; sisanya ditempuh"
+},
+{
+"a": [
+{
+"n": "Magang MBKM",
+"s": 6,
+"k": null,
+"r": [
+10,
+20
+]
+}
+],
+"t": [
+"MK38"
+],
+"j": "magang",
+"at": "Diakui sesuai SKS yang ditempuh, maksimal 18"
+},
+{
+"a": [
+{
+"n": "Tugas Akhir",
+"s": 8,
+"k": [
+6
+],
+"r": null
+}
+],
+"t": [
+"MK43"
+],
+"j": "tetap",
+"at": "Setara"
+}
+],
 "ist": [
 [
 "OBE",

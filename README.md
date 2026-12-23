@@ -19,6 +19,7 @@ Sunting `js/pengaturan.js`:
 
 - `draf: false` menghapus label "Draf" di bagian atas;
 - `bobotUsulan: false` menghapus catatan bobot penilaian;
+- `ekuivalensiUsulan: false` menghapus catatan pada halaman Ekuivalensi;
 - `unduhan: false` menghapus tautan unduh Word dan PDF.
 
 ## Menampilkan menu Saran
