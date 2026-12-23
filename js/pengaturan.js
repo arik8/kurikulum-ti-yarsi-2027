@@ -8,7 +8,7 @@ const PENGATURAN = {
   unduhan: true,
   // Tautan Google Form untuk saran dan masukan, disalin dari tombol Kirim di Google Form.
   // Selama masih kosong (''), menu Saran tidak ditampilkan.
-  formulirSaran: '',
+  formulirSaran: 'https://docs.google.com/forms/d/e/1FAIpQLSfhmyd8MnWkzYUv5acAEhoU1RsE789SNC6ymXGDdbH7FJVSXQ/viewform',
   // Opsional: kode isian "Topik" di formulir, misalnya 'entry.123456789', supaya topik terisi otomatis.
-  isianTopik: ''
+  isianTopik: 'entry.420823581'
 };

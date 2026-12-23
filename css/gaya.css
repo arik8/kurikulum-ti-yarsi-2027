@@ -157,7 +157,7 @@ figure{margin:24px 0}figure img{width:100%;height:auto;background:#fff;border-ra
 .isi-buku a{display:grid;grid-template-columns:92px 1fr;padding:9px 0;border-top:1px solid var(--garis);text-decoration:none;color:var(--tinta)}.isi-buku a:hover span{text-decoration:underline}.isi-buku a b{color:var(--hijau);font-weight:600}
 
 .tombol{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:8px;background:var(--isi-hijau);color:#fff;text-decoration:none;font-weight:600}.tombol:hover{background:#094a2f}
-.formulir{width:100%;max-width:760px;height:1100px;border:1px solid var(--garis);border-radius:10px;background:#fff;display:block}
+.formulir{width:100%;max-width:760px;height:1700px;border:1px solid var(--garis);border-radius:10px;background:#fff;display:block}
 
 /* cari */
 #cari{width:min(680px,calc(100vw - 24px));margin:8vh auto auto;border-radius:14px;padding:16px;max-height:80vh;overflow-y:auto}
