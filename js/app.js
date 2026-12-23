@@ -256,8 +256,8 @@
       if (e.j === 'magang') { magang += n; return; }
       if (e.j === 'pilihan') { pilihan += n; return; }
       e.t.forEach(k => terpakai.add(k));
-      if (e.j === 'tinjau') h.tinjau.push({ ...x, ket: e.at });
-      else if (ada.length < e.a.length) h.tinjau.push({ ...x, ket: 'Belum lulus: ' + e.a.filter((a, j) => !(pilih[i + '-' + j] > 0)).map(a => a.n).join(', ') + '. ' + e.at });
+      if (e.j === 'tinjau') { h.tinjau.push({ ...x, ket: 'Menunggu tinjauan portofolio oleh program studi' }); if (n > x.sks) h.lebih.push({ asal: x.asal, sks: n - x.sks }); }
+      else if (ada.length < e.a.length) h.tinjau.push({ ...x, ket: 'Belum lulus: ' + e.a.filter((a, j) => !(pilih[i + '-' + j] > 0)).map(a => a.n).join(', ') + '. Diakui setelah tugas atau ujian untuk materi yang kurang' });
       else {
         const beda = n - x.sks;
         if (beda < 0) h.tugas.push({ ...x, ket: `Kurang ${-beda} SKS. ${e.at}` }); else h.penuh.push({ ...x, ket: e.at });
@@ -279,7 +279,6 @@
     h.jml = Object.fromEntries(['penuh', 'tugas', 'tinjau', 'sisa', 'lebih'].map(k => [k, h[k].reduce((a, x) => a + x.sks, 0)]));
     return h;
   }
-  const UE = !PENGATURAN.ekuivalensiUsulan ? '' : '<p class="catat"><b>Usulan.</b> Tabel ekuivalensi dan aturan pengakuan di halaman ini masih berupa usulan rancangan, belum menjadi keputusan program studi. Pengakuan resmi ditetapkan program studi berdasarkan transkrip.</p>';
   function ekuivalensi() {
     simpan('ekuivalensi', E);
     const h = akui(E), smt = [...new Set(asal22.map(a => a.s))].sort();
@@ -292,20 +291,26 @@
     const baris = x => `<div class="akui"><b>${x.sks} SKS</b> ${x.t.map(k => taut(MK[k])).join(', ')}${x.asal ? `<small>Dari ${esc(x.asal)}</small>` : ''}${x.ket ? `<small>${esc(x.ket)}</small>` : ''}</div>`;
     const buka = $$('details[data-e]', isi), terbuka = buka.length ? buka.filter(d => d.open).map(d => d.dataset.e) : ['penuh', 'tugas', 'tinjau'];
     const grup = (k, judul, ket) => h[k].length ? `<details data-e="${k}"${terbuka.includes(k) ? ' open' : ''}><summary>${judul}: ${h.jml[k]} SKS</summary><p>${ket}</p>${h[k].map(baris).join('')}</details>` : '';
-    isi.innerHTML = `<h1>Ekuivalensi Kurikulum 2022</h1><p class="lead">Lihat padanan mata kuliah Kurikulum 2022 di Kurikulum 2027, lalu periksa mata kuliah yang dapat diakui dan yang masih perlu ditempuh.</p>${UE}
+    isi.innerHTML = `<h1>Ekuivalensi Kurikulum 2022</h1><p class="lead">Lihat padanan mata kuliah Kurikulum 2022 di Kurikulum 2027, lalu periksa mata kuliah yang dapat diakui dan yang masih perlu ditempuh.</p>
       <p>Angkatan 2026 dan sebelumnya tetap memakai Kurikulum 2022 sampai lulus, kecuali memilih pindah dengan persetujuan program studi. Selengkapnya ada di <a href="#bab-18-3">Bab 18</a>.</p>
+      <section class="panel"><h3>Aturan pengakuan</h3><ul>
+        <li><b>SKS lama kurang:</b> diakui dengan tugas tambahan, tanpa mengulang mata kuliah.</li>
+        <li><b>SKS lama lebih:</b> kelebihannya dicatat dan tidak mengurangi blok pilihan.</li>
+        <li><b>Mata kuliah gabungan baru lulus sebagian:</b> diakui setelah tugas atau ujian untuk materi yang kurang.</li>
+        <li><b>Blok trek 18–20 SKS:</b> diakui sebagai MK30 dan MK37 setelah program studi meninjau portofolio.</li></ul>
+        <p>Hasil di bawah adalah perkiraan. Pengakuan resmi ditetapkan program studi berdasarkan transkrip.</p></section>
       <h2>Cek pengakuan mata kuliah</h2>
       <div class="baris" style="margin-bottom:18px"><button type="button" data-aksi="e14" data-f="e1">Tandai semester 1 sampai 4</button><button type="button" data-aksi="ekosong" data-f="e2">Kosongkan</button></div>
       <div class="dua" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
       <section class="panel"><h2>Sudah lulus di Kurikulum 2022</h2><p>Bila ada pilihan SKS, sesuaikan dengan transkrip.</p>${smt.map(s => `<fieldset class="semester"><legend>Semester ${s}</legend>${asal22.filter(a => a.s === s).map(a => `<div class="cek"><input type="checkbox" id="e${a.id}" data-e22="${a.id}" data-f="e${a.id}"${E[a.id] ? ' checked' : ''}><span><label for="e${a.id}">${esc(a.n)}</label></span>${isian(a)}</div>`).join('')}</fieldset>`).join('')}</section>
       <section class="panel"><h2>Hasil di Kurikulum 2027</h2>${h.sks22 ? `
-        <ul class="ringkas" aria-live="polite"><li><b>${h.jml.penuh}</b>SKS diakui</li><li><b>${h.jml.tugas}</b>SKS diakui dengan tugas tambahan</li><li><b>${h.jml.tinjau}</b>SKS perlu ditinjau</li><li><b>${h.jml.sisa}</b>SKS masih ditempuh</li></ul>
+        <ul class="ringkas" aria-live="polite"><li><b>${h.jml.penuh}</b>SKS diakui</li><li><b>${h.jml.tugas}</b>SKS diakui dengan tugas tambahan</li><li><b>${h.jml.tinjau}</b>SKS diakui setelah ujian atau tinjauan</li><li><b>${h.jml.sisa}</b>SKS masih ditempuh</li></ul>
         <p>Jumlah keempatnya 144 SKS. SKS Kurikulum 2022 yang ditandai: ${h.sks22}.</p>
         ${grup('penuh', 'Diakui', 'SKS dan capaiannya terpenuhi menurut tabel ekuivalensi.')}
         ${grup('tugas', 'Diakui dengan tugas tambahan', 'SKS 2022 lebih kecil daripada SKS 2027, sehingga ada kekurangan yang dipenuhi lewat tugas.')}
-        ${grup('tinjau', 'Perlu ditinjau program studi', 'Belum dapat dipastikan dari tabel, karena pasangannya belum lengkap atau harus dipetakan per CPMK.')}
+        ${grup('tinjau', 'Diakui setelah ujian atau tinjauan', 'Pasangannya belum lengkap, atau portofolionya perlu ditinjau program studi.')}
         ${grup('sisa', 'Masih ditempuh', 'Mata kuliah Kurikulum 2027 yang belum terpenuhi.')}
-        ${h.lebih.length ? `<details data-e="lebih"${terbuka.includes('lebih') ? ' open' : ''}><summary>Kelebihan SKS: ${h.jml.lebih} SKS</summary><p>Tetap tercatat di transkrip dan tidak mengurangi SKS yang masih ditempuh pada hitungan ini.</p>${h.lebih.map(x => `<div class="akui"><b>${x.sks} SKS</b> dari ${esc(x.asal)}</div>`).join('')}</details>` : ''}
+        ${h.lebih.length ? `<details data-e="lebih"${terbuka.includes('lebih') ? ' open' : ''}><summary>Kelebihan SKS: ${h.jml.lebih} SKS</summary><p>Dicatat dan tidak mengurangi blok pilihan.</p>${h.lebih.map(x => `<div class="akui"><b>${x.sks} SKS</b> dari ${esc(x.asal)}</div>`).join('')}</details>` : ''}
         <p style="margin-top:16px"><button type="button" class="utama" data-aksi="erencana" data-f="e3">Lanjutkan ke Rencana studi</button></p><p>Mata kuliah yang diakui penuh atau dengan tugas tambahan akan ditandai lulus di sana, menggantikan tanda yang sudah ada.</p>` : '<p>Tandai mata kuliah yang sudah lulus untuk melihat hasilnya.</p>'}</section></div>
       <h2>Tabel ekuivalensi</h2>
       <label>Cari mata kuliah 2022 atau 2027<input type="search" id="cari-ek" style="display:block;width:min(100%,420px);margin:4px 0 14px;font-size:16px" placeholder="Misalnya matematika, MK19"></label>

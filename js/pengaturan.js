@@ -4,8 +4,6 @@ const PENGATURAN = {
   draf: true,
   // Catatan "Bobot penilaian masih berstatus usulan". Ubah ke false setelah bobot ditetapkan.
   bobotUsulan: true,
-  // Catatan bahwa aturan ekuivalensi Kurikulum 2022 masih usulan. Ubah ke false setelah ditetapkan.
-  ekuivalensiUsulan: true,
   // Tautan unduh buku Word dan PDF di bagian bawah situs.
   unduhan: true,
   // Tautan Google Form untuk saran dan masukan, disalin dari tombol Kirim di Google Form.

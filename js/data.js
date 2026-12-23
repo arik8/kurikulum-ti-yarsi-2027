@@ -6685,7 +6685,7 @@ const DATA = {
 "1+1+1",
 "MK32 Agama 5",
 "1",
-"Lulus ketiganya; kelebihan 2 SKS diakui sebagai pilihan"
+"Lulus ketiganya; kelebihan 2 SKS dicatat; bila belum lengkap, diakui setelah tugas atau ujian untuk materi yang kurang"
 ],
 [
 "Pancasila",
@@ -6720,35 +6720,35 @@ const DATA = {
 "4",
 "MK05 Literasi Digital dan Kecerdasan Artifisial",
 "2",
-"Kelebihan 2 SKS diakui"
+"Kelebihan 2 SKS dicatat"
 ],
 [
 "Dasar-Dasar Pemrograman + Pemrograman Berorientasi Objek",
 "4+5",
 "MK06 Algoritma dan Pemrograman 1 (4) + MK13 Algoritma dan Pemrograman 2 (4)",
 "8",
-"Setara bila lulus keduanya; kelebihan 1 SKS diakui; bila baru lulus satu, dipetakan per CPMK"
+"Setara bila lulus keduanya; kelebihan 1 SKS dicatat; bila baru lulus satu, diakui setelah tugas atau ujian untuk materi yang kurang"
 ],
 [
 "Matematika Diskrit + Matematika Komputer",
 "4+4",
 "MK07 Matematika Diskrit (3) + MK12 Aljabar Linear (3) + MK08 Kalkulus (3)",
 "9",
-"Lulus keduanya; kekurangan 1 SKS dipenuhi lewat tugas tambahan"
+"Lulus keduanya; kekurangan 1 SKS dipenuhi lewat tugas tambahan; bila baru lulus satu, diakui setelah tugas atau ujian untuk materi yang kurang"
 ],
 [
 "Basis Data",
 "4",
 "MK14 Basis Data",
 "3",
-"Kelebihan 1 SKS diakui"
+"Kelebihan 1 SKS dicatat"
 ],
 [
 "Organisasi dan Arsitektur Komputer + Sistem Operasi",
 "4+3",
 "MK19 Organisasi Komputer dan Sistem Operasi",
 "4",
-"Lulus keduanya; bila baru lulus satu, mengambil modul kekurangannya"
+"Setara bila lulus keduanya; kelebihan 3 SKS dicatat; bila baru lulus satu, diakui setelah tugas atau ujian untuk materi yang kurang"
 ],
 [
 "Statistika dan Probabilitas",
@@ -6762,7 +6762,7 @@ const DATA = {
 "4",
 "MK21 Desain dan Pemrograman Web",
 "3",
-"Kelebihan 1 SKS diakui"
+"Kelebihan 1 SKS dicatat"
 ],
 [
 "Interaksi Manusia Komputer",
@@ -6811,14 +6811,14 @@ const DATA = {
 "3 atau 4",
 "MK18 Kecerdasan Buatan",
 "3",
-"Setara"
+"Setara; bila 4 SKS, kelebihan 1 SKS dicatat"
 ],
 [
 "Dasar-Dasar Jaringan",
 "4",
 "MK27 Jaringan Komputer",
 "3",
-"Kelebihan 1 SKS diakui"
+"Kelebihan 1 SKS dicatat"
 ],
 [
 "Pemrosesan Data Terdistribusi",
@@ -6846,14 +6846,14 @@ const DATA = {
 "3 atau 4",
 "MK33 KKN Tematik",
 "3",
-"Setara; bila 4 SKS, kelebihan 1 SKS diakui"
+"Setara; bila 4 SKS, kelebihan 1 SKS dicatat"
 ],
 [
 "Blok trek peminatan",
 "18–20",
 "MK30 Analisis Kebutuhan dan Perancangan Sistem (4) + MK37 Capstone Project (8)",
 "12",
-"Dipetakan per CPMK; kelebihan SKS diakui sebagai MK pilihan"
+"Diakui setelah program studi meninjau portofolio; kelebihan SKS dicatat"
 ],
 [
 "Magang reguler",
@@ -6993,7 +6993,7 @@ const DATA = {
 "MK32"
 ],
 "j": "tetap",
-"at": "Lulus ketiganya; kelebihan 2 SKS diakui sebagai pilihan"
+"at": "Lulus ketiganya; kelebihan 2 SKS dicatat; bila belum lengkap, diakui setelah tugas atau ujian untuk materi yang kurang"
 },
 {
 "a": [
@@ -7078,7 +7078,7 @@ const DATA = {
 "MK05"
 ],
 "j": "tetap",
-"at": "Kelebihan 2 SKS diakui"
+"at": "Kelebihan 2 SKS dicatat"
 },
 {
 "a": [
@@ -7104,7 +7104,7 @@ const DATA = {
 "MK13"
 ],
 "j": "tetap",
-"at": "Setara bila lulus keduanya; kelebihan 1 SKS diakui; bila baru lulus satu, dipetakan per CPMK"
+"at": "Setara bila lulus keduanya; kelebihan 1 SKS dicatat; bila baru lulus satu, diakui setelah tugas atau ujian untuk materi yang kurang"
 },
 {
 "a": [
@@ -7131,7 +7131,7 @@ const DATA = {
 "MK08"
 ],
 "j": "tetap",
-"at": "Lulus keduanya; kekurangan 1 SKS dipenuhi lewat tugas tambahan"
+"at": "Lulus keduanya; kekurangan 1 SKS dipenuhi lewat tugas tambahan; bila baru lulus satu, diakui setelah tugas atau ujian untuk materi yang kurang"
 },
 {
 "a": [
@@ -7148,7 +7148,7 @@ const DATA = {
 "MK14"
 ],
 "j": "tetap",
-"at": "Kelebihan 1 SKS diakui"
+"at": "Kelebihan 1 SKS dicatat"
 },
 {
 "a": [
@@ -7173,7 +7173,7 @@ const DATA = {
 "MK19"
 ],
 "j": "tetap",
-"at": "Lulus keduanya; bila baru lulus satu, mengambil modul kekurangannya"
+"at": "Setara bila lulus keduanya; kelebihan 3 SKS dicatat; bila baru lulus satu, diakui setelah tugas atau ujian untuk materi yang kurang"
 },
 {
 "a": [
@@ -7207,7 +7207,7 @@ const DATA = {
 "MK21"
 ],
 "j": "tetap",
-"at": "Kelebihan 1 SKS diakui"
+"at": "Kelebihan 1 SKS dicatat"
 },
 {
 "a": [
@@ -7328,7 +7328,7 @@ const DATA = {
 "MK18"
 ],
 "j": "tetap",
-"at": "Setara"
+"at": "Setara; bila 4 SKS, kelebihan 1 SKS dicatat"
 },
 {
 "a": [
@@ -7345,7 +7345,7 @@ const DATA = {
 "MK27"
 ],
 "j": "tetap",
-"at": "Kelebihan 1 SKS diakui"
+"at": "Kelebihan 1 SKS dicatat"
 },
 {
 "a": [
@@ -7417,7 +7417,7 @@ const DATA = {
 "MK33"
 ],
 "j": "tetap",
-"at": "Setara; bila 4 SKS, kelebihan 1 SKS diakui"
+"at": "Setara; bila 4 SKS, kelebihan 1 SKS dicatat"
 },
 {
 "a": [
@@ -7436,7 +7436,7 @@ const DATA = {
 "MK37"
 ],
 "j": "tinjau",
-"at": "Dipetakan per CPMK; kelebihan SKS diakui sebagai MK pilihan"
+"at": "Diakui setelah program studi meninjau portofolio; kelebihan SKS dicatat"
 },
 {
 "a": [
