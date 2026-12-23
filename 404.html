@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="utf-8"><title>Halaman tidak ditemukan</title><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>:root{color-scheme:light dark}body{font:17px/1.6 system-ui,sans-serif;max-width:34rem;margin:15vh auto;padding:0 1.25rem}</style></head>
+<body><h1>Halaman tidak ditemukan</h1><p>Alamat yang dibuka tidak ada di panduan kurikulum ini.</p><p><a id="awal" href="/">Buka panduan kurikulum</a></p>
+<script>
+// Di GitHub Pages, situs proyek berada di subfolder nama repositori.
+if (location.hostname.endsWith('.github.io')) {
+  const folder = location.pathname.split('/')[1];
+  if (folder) document.getElementById('awal').href = '/' + folder + '/';
+}
+</script></body>
+</html>

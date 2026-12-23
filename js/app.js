@@ -1,0 +1,362 @@
+{
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const angka = (n, d = 1) => n.toLocaleString('id-ID', { maximumFractionDigits: d });
+  const isi = $('#isi'), laci = $('#laci'), cari = $('#cari');
+
+  const semua = [...DATA.mk, ...DATA.pil];
+  const MK = Object.fromEntries(semua.map(m => [m.k, m]));
+  const CPL = Object.fromEntries(DATA.cpl.map(c => [c.k, c]));
+  const CPMK = Object.fromEntries(DATA.cpmk.map(c => [c.k, c]));
+  const lanjutan = k => semua.filter(m => m.pr.includes(k));
+  const bobot = (m, cpl) => m.c.filter(x => x.cpl === cpl).reduce((a, x) => a + x.b, 0);
+  const huruf = m => m.kel || 'D';
+  const pendek = m => m.n.split(':')[0];
+  const USULAN = !PENGATURAN.bobotUsulan ? '' : '<p class="catat"><b>Catatan.</b> Bobot penilaian masih berstatus usulan rancangan, belum menjadi keputusan program studi.</p>';
+
+  // Penyimpanan di peramban; halaman tetap berjalan bila penyimpanan diblokir.
+  const simpan = (k, v) => { try { localStorage.setItem('kur2027-' + k, JSON.stringify(v)); } catch {} };
+  const ambil = (k, v) => { try { return JSON.parse(localStorage.getItem('kur2027-' + k)) ?? v; } catch { return v; } };
+
+  /* ---------- Peta kurikulum ---------- */
+  let sorot = null;
+  const kotak = m => `<button type="button" class="kot k-${huruf(m)}" data-mk="${m.k}" data-f="${m.k}"><span class="kd"><span><b>${m.k}</b> ${huruf(m)}</span><b>${m.sks}</b></span><span class="nm">${esc(pendek(m))}</span><span class="bb"></span></button>`;
+  const legenda = () => `<ul class="legenda">${Object.entries(DATA.kel).map(([k, v]) => `<li class="k-${k}"><i></i>${k} ${esc(v)}</li>`).join('')}</ul>`;
+  function beranda() {
+    const smt = [1, 2, 3, 4, 5, 6, 7, 8].map(s => {
+      const l = DATA.mk.filter(m => m.smt === s);
+      return `<section class="smt"><h2>Semester ${s} <span>${l.reduce((a, m) => a + m.sks, 0)} SKS</span></h2><div>${l.map(kotak).join('')}</div></section>`;
+    }).join('');
+    isi.innerHTML = `
+      <div class="pengantar"><div><h1>Kurikulum Teknik Informatika 2027</h1>
+      <p class="lead">Pilih mata kuliah untuk melihat isi, prasyarat, dan capaiannya. Sorot satu CPL untuk melihat di mana kemampuan itu dibentuk.</p></div>
+      <ul class="angka"><li><b>144</b>SKS</li><li><b>${DATA.mk.length}</b>mata kuliah</li><li><b>${DATA.pil.length}</b>MK pilihan</li><li><b>${DATA.cpl.length}</b>CPL</li><li><b>${DATA.cpmk.length}</b>CPMK</li></ul></div>
+      <div class="sorot" role="group" aria-label="Sorot CPL">${DATA.cpl.map(c => `<button type="button" class="pil" data-cpl="${c.k}" data-f="s${c.k}" aria-pressed="false">${c.k}</button>`).join('')}</div>
+      <p class="ketpeta" id="ket" aria-live="polite"></p>
+      <div class="peta">${smt}</div>${legenda()}
+      <h2>Jelajahi panduan</h2>
+      <div class="pintu">
+        <a href="#capaian"><b>Telusuri capaian</b><span>Dari profil lulusan ke CPL, CPMK, dan mata kuliah pembentuknya.</span></a>
+        <a href="#katalog"><b>Cari mata kuliah</b><span>Seluruh mata kuliah wajib dan pilihan, lengkap dengan Sub-CPMK.</span></a>
+        <a href="#rencana"><b>Susun rencana studi</b><span>Periksa prasyarat, batas SKS, trek, dan blok pilihan.</span></a>
+        <a href="#hitung"><b>Hitung capaian</b><span>Masukkan skor CPMK dan lihat capaian CPL.</span></a>
+        <a href="#buku"><b>Baca isi buku</b><span>Tahapan perumusan, pemetaan, penilaian, mutu, dan lampiran.</span></a>
+      </div>`;
+    warnai();
+  }
+  function warnai(fokus) {
+    const ket = $('#ket'); if (!ket) return;
+    const f = fokus && MK[fokus], next = f ? lanjutan(fokus).map(m => m.k) : [];
+    $$('.kot', isi).forEach(b => {
+      const m = MK[b.dataset.mk], w = sorot ? bobot(m, sorot) : 0;
+      const pra = f && f.pr.includes(m.k), lj = next.includes(m.k), ini = f === m;
+      b.classList.toggle('pra', !!pra); b.classList.toggle('lanjut', lj); b.classList.toggle('ini', !!ini);
+      b.classList.toggle('pudar', !!sorot && !w && !pra && !lj && !ini);
+      $('.bb', b).textContent = pra ? 'Prasyarat' : lj ? 'Lanjutan' : w ? `Bobot ${w}%` : '';
+    });
+    $$('[data-cpl]', isi).forEach(b => b.setAttribute('aria-pressed', b.dataset.cpl === sorot));
+    if (f) {
+      const pil = next.filter(k => k.startsWith('PIL'));
+      ket.innerHTML = `<b>${f.k} ${esc(f.n)}.</b> Prasyarat: ${esc(f.pra || 'tidak ada')}. Lanjutan: ${next.filter(k => k.startsWith('MK')).join(', ') || 'tidak ada mata kuliah wajib'}${pil.length ? ` dan ${pil.length} mata kuliah pilihan` : ''}.`;
+    } else if (sorot) {
+      const n = DATA.mk.filter(m => bobot(m, sorot)).length;
+      ket.innerHTML = `<b>${sorot}.</b> ${esc(CPL[sorot].d)} Dibentuk di ${n} mata kuliah. <a href="#${sorot.toLowerCase()}">Lihat rinciannya</a>`;
+    } else ket.textContent = !matchMedia('(hover: hover)').matches ? 'Angka di kanan kotak adalah SKS. Ketuk kotak untuk membuka rinciannya.' : 'Arahkan penunjuk ke mata kuliah untuk melihat prasyarat (garis penuh) dan lanjutannya (garis putus). Angka di kanan kotak adalah SKS.';
+  }
+
+  /* ---------- Capaian ---------- */
+  let cplPilih = 'CPL01', plPilih = null;
+  function capaian() {
+    const c = CPL[cplPilih];
+    const maks = Math.max(...DATA.mk.map(m => m.sks * bobot(m, cplPilih) / 100));
+    const cpmk = DATA.cpmk.filter(x => x.cpl === cplPilih).map(x => {
+      const l = DATA.mk.flatMap(m => m.c.filter(y => y.cpmk === x.k).map(y => ({ m, b: y.b })));
+      return `<h3>${x.k}</h3><p>${esc(x.d)}</p>${l.map(({ m, b }) => `<div class="batang"><a href="#${m.k.toLowerCase()}"><span class="huruf k-${huruf(m)}">${huruf(m)}</span>${m.k} ${esc(pendek(m))}</a><span class="ukur" aria-hidden="true"><i style="width:${m.sks * b / 100 / maks * 100}%"></i></span><span class="kanan">${b}% <span class="huruf" style="background:none;font-weight:400">s${m.smt}</span></span></div>`).join('')}`;
+    }).join('');
+    isi.innerHTML = `<h1>Telusuri capaian</h1>
+      <p class="lead">Profil lulusan diuraikan menjadi 10 CPL, lalu CPMK, dan akhirnya dibentuk di mata kuliah.</p>
+      <div class="sorot" role="group" aria-label="Saring menurut profil lulusan"><button type="button" class="pil" data-pl="" data-f="pl" aria-pressed="${!plPilih}">Semua profil</button>${DATA.pl.map(p => `<button type="button" class="pil" data-pl="${p.k}" data-f="${p.k}" aria-pressed="${plPilih === p.k}">${p.k} ${esc(p.u)}</button>`).join('')}</div>
+      ${plPilih ? `<p>${esc(DATA.pl.find(p => p.k === plPilih).d)}</p>` : ''}
+      <div class="dua"><div class="daftar" role="group" aria-label="Pilih CPL">${DATA.cpl.map(x => `<button type="button" data-pilih="${x.k}" data-f="${x.k}" aria-pressed="${x.k === cplPilih}" class="${plPilih && !x.pl.includes(plPilih) ? 'luar' : ''}"><b>${x.k}</b>${esc(x.r)}</button>`).join('')}</div>
+      <section class="panel" aria-live="polite"><h2>${c.k}</h2><p>${esc(c.d)}</p>
+      <p><span class="tag">${esc(c.r)}</span>${c.pl.map(p => `<span class="tag">${p} ${esc(DATA.pl.find(q => q.k === p).u)}</span>`).join('')}<span class="tag">Setara ${angka(c.sks, 2)} SKS</span></p>
+      <p class="catat">Panjang batang menunjukkan SKS × bobot. Persentase adalah bobot CPMK dalam nilai mata kuliah${PENGATURAN.bobotUsulan ? ', masih berstatus usulan' : ''}. Huruf s menandai semester.</p>${cpmk}</section></div>
+      <h2>Matriks bobot CPL pada mata kuliah</h2><p>Angka adalah persentase nilai mata kuliah yang mengukur CPL tersebut. Jumlah setiap baris 100.</p>
+      <div class="scroll matriks" tabindex="0" role="region" aria-label="Matriks bobot CPL"><table><thead><tr><th scope="col">Mata kuliah</th>${DATA.cpl.map(x => `<th scope="col" class="c">${x.k}</th>`).join('')}</tr></thead><tbody>${DATA.mk.map(m => `<tr><th scope="row"><a href="#${m.k.toLowerCase()}">${m.k} ${esc(pendek(m))}</a></th>${DATA.cpl.map(x => { const b = bobot(m, x.k); return b ? `<td class="${b > 50 ? 'h3' : b > 25 ? 'h2' : 'h1'}">${b}</td>` : '<td></td>'; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+
+  /* ---------- Katalog ---------- */
+  const saring = { q: '', jenis: '', smt: '', kel: '', cpl: '' };
+  const kartu = m => `<a href="#${m.k.toLowerCase()}"><span class="kd"><span class="huruf k-${huruf(m)}">${huruf(m)}</span>${m.k} · ${m.sks} SKS (${m.t}-${m.p}) · semester ${m.smt}</span><span class="nm">${esc(m.n)}</span><span class="ds">${esc(m.d)}</span></a>`;
+  function katalog() {
+    const pil = (id, label, ops) => `<label>${label}<select data-saring="${id}">${ops.map(([v, t]) => `<option value="${esc(v)}"${String(v) === saring[id] ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+    const bid = [...new Set(DATA.pil.map(p => p.bid))];
+    isi.innerHTML = `<h1>Mata kuliah</h1><p class="lead">Katalog ${DATA.mk.length} mata kuliah dalam struktur kurikulum dan ${DATA.pil.length} mata kuliah pilihan. Buka satu kartu untuk melihat CPMK, Sub-CPMK, dan penilaiannya.</p>
+      <div class="saring"><label>Kata kunci<input type="search" data-saring="q" value="${esc(saring.q)}" placeholder="Misalnya basis data, jaringan, MK13"></label>
+      ${pil('jenis', 'Jenis', [['', 'Semua'], ['w', 'Dalam struktur'], ['p', 'Pilihan']])}
+      ${pil('smt', 'Semester', [['', 'Semua'], ...[1, 2, 3, 4, 5, 6, 7, 8].map(s => [s, 'Semester ' + s])])}
+      ${pil('kel', 'Kelompok atau bidang', [['', 'Semua'], ...Object.entries(DATA.kel).map(([k, v]) => [k, k + ' ' + v]), ...bid.map(b => [b, 'Pilihan: ' + b])])}
+      ${pil('cpl', 'CPL', [['', 'Semua'], ...DATA.cpl.map(c => [c.k, c.k])])}</div>
+      <p id="jumlah" aria-live="polite"></p><div class="kartu" id="kartu"></div>`;
+    isiKatalog();
+  }
+  function isiKatalog() {
+    const kata = saring.q.toLowerCase().split(/\s+/).filter(Boolean);
+    const l = semua.filter(m => {
+      if (saring.jenis === 'w' && m.bid || saring.jenis === 'p' && !m.bid) return false;
+      if (saring.smt && m.smt !== +saring.smt) return false;
+      if (saring.kel && m.kel !== saring.kel && m.bid !== saring.kel) return false;
+      if (saring.cpl && !bobot(m, saring.cpl)) return false;
+      const t = `${m.k} ${m.n} ${m.en} ${m.d} ${m.prof || ''}`.toLowerCase();
+      return kata.every(w => t.includes(w));
+    });
+    $('#jumlah').textContent = l.length ? `${l.length} mata kuliah ditemukan.` : 'Tidak ada mata kuliah yang cocok. Kurangi saringan atau ganti kata kunci.';
+    $('#kartu').innerHTML = l.map(kartu).join('');
+  }
+
+  /* ---------- Rincian mata kuliah ---------- */
+  let trekLaci = 'AI';
+  const taut = m => `<a href="#${m.k.toLowerCase()}">${m.k} ${esc(pendek(m))}</a>`;
+  function bukaMK(k) {
+    const m = MK[k], lj = lanjutan(k), blok = k === 'MK39' || k === 'MK42';
+    const cpl = DATA.cpl.map(c => [c.k, bobot(m, c.k)]).filter(x => x[1]);
+    const cpmk = m.c.map(x => `<div class="cpmk"><header><span>${x.cpmk} <a href="#${x.cpl.toLowerCase()}">${x.cpl}</a></span><span>${x.b}%</span></header>
+      <p>${esc(CPMK[x.cpmk].d)}</p>${x.s.length ? `<ul>${x.s.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+      ${x.t.map((v, i) => v ? `<span class="tag">${esc(DATA.tek[i])} ${v}</span>` : '').join('')}</div>`).join('');
+    const tr = DATA.trek.find(t => t.id === trekLaci);
+    const capstone = k !== 'MK37' ? '' : `<h3>Sub-CPMK menurut trek</h3><div class="trek">${DATA.trek.map(t => `<button type="button" data-treklaci="${t.id}" aria-pressed="${t.id === trekLaci}">${esc(t.n)}</button>`).join('')}</div>
+      ${tr.tahap.map(h => `<p><b>${esc(h)}</b></p><ul>${tr.sub.filter(s => s.tahap === h).map(s => `<li>${s.cpmk}: ${esc(s.s)}</li>`).join('')}</ul>`).join('')}`;
+    laci.innerHTML = `<div class="laci-atas"><span>${m.k}</span><button type="button" data-tutup>Tutup</button></div>
+      <h2 id="laci-judul">${esc(m.n)}</h2><p class="en" lang="en">${esc(m.en)}</p><p>${esc(m.d)}</p>
+      <dl class="fakta"><dt>Beban</dt><dd>${m.sks} SKS (${m.t} teori, ${m.p} praktik)</dd><dt>Semester</dt><dd>${m.smt}</dd>
+      <dt>Kategori</dt><dd>${esc(m.kat)}${m.bid ? ', bidang ' + esc(m.bid) : ''}</dd>
+      <dt>Prasyarat</dt><dd>${m.pr.length ? m.pr.map(p => taut(MK[p])).join('<br>') : esc(m.pra || 'Tidak ada')}</dd>
+      ${lj.length ? `<dt>Lanjutan</dt><dd>${lj.map(taut).join('<br>')}</dd>` : ''}
+      ${m.prof ? `<dt>Profesi terkait</dt><dd>${esc(m.prof)}</dd>` : ''}
+      <dt>Bobot CPL</dt><dd>${cpl.map(([c, b]) => `${c} ${b}%`).join(', ')}</dd>
+      ${m.bk.length ? `<dt>Bahan kajian</dt><dd>${m.bk.map(b => b + (DATA.bk[b] ? ' ' + esc(DATA.bk[b]) : '')).join('<br>')}</dd>` : ''}
+      ${m.ka.length ? `<dt>Area CS2023</dt><dd>${m.ka.map(a => esc(DATA.area[a] || a)).join(', ')}</dd>` : ''}</dl>
+      ${blok ? '<p><a href="#rencana">Susun isi blok pilihan</a></p>' : ''}
+      <h3>CPMK, Sub-CPMK, dan penilaian</h3>${USULAN}${cpmk}${capstone}`;
+    if (!laci.open) laci.showModal();
+    laci.scrollTop = 0;
+  }
+
+  /* ---------- Rencana studi ---------- */
+  const awalRencana = () => ({ smt: 3, ips: 24, lulus: DATA.mk.filter(m => m.smt < 3).map(m => m.k), ambil: [], pola: 'A', trek: 'AI', p7: [...DATA.trek[0].p7], p8: DATA.trek[0].p8[0] });
+  let R = ambil('rencana', null) || awalRencana();
+  const sksR = m => R.pola === 'B' ? (m.k === 'MK39' ? 12 : m.k === 'MK42' ? 0 : m.sks) : m.sks;
+  const namaR = m => m.k === 'MK39' ? (R.pola === 'B' ? 'Magang II penuh' : 'Blok Pilihan 1: tiga mata kuliah pilihan') : m.k === 'MK42' ? 'Blok Pilihan 2: satu mata kuliah pilihan' : m.n;
+  const jml = l => l.reduce((a, k) => a + sksR(MK[k]), 0);
+  function kurang(m) {
+    const sks = jml(R.lulus), k = m.pr.filter(p => !R.lulus.includes(p));
+    if (m.k === 'MK33' && sks < 70) k.push('minimal 70 SKS lulus');
+    if (m.k === 'MK38') { if (sks < 94) k.push('minimal 94 SKS lulus'); if (!R.lulus.includes('MK37')) k.push('MK37 Capstone Project'); }
+    return k;
+  }
+  const batasR = () => R.smt <= 2 ? (R.smt === 1 ? 20 : Math.min(20, R.ips)) : R.ips;
+  function rapikan() { R.ambil = R.ambil.filter(k => !R.lulus.includes(k) && sksR(MK[k]) && !kurang(MK[k]).length); }
+  function rencana() {
+    rapikan(); simpan('rencana', R);
+    const sisa = DATA.mk.filter(m => !R.lulus.includes(m.k) && sksR(m)), bisa = sisa.filter(m => !kurang(m).length), belum = sisa.filter(m => kurang(m).length);
+    const tot = jml(R.ambil), batas = batasR(), sudah = jml(R.lulus), tr = DATA.trek.find(t => t.id === R.trek);
+    const op = (l, v) => l.map(([a, b]) => `<option value="${a}"${a == v ? ' selected' : ''}>${b}</option>`).join('');
+    const terbuka = $$('details[open]', isi).map(d => d.dataset.d);
+    const pilOp = (v, smt) => op(DATA.pil.filter(p => p.smt === smt).map(p => [p.k, `${p.k} ${esc(p.n)}`]), v);
+    const ganda = new Set(R.p7).size < 3;
+    const profil = [...new Set([...R.p7, R.p8].flatMap(k => MK[k].prof.split(', ')))];
+    isi.innerHTML = `<h1>Rencana studi</h1><p class="lead">Tandai mata kuliah yang sudah lulus, lalu lihat apa yang dapat diambil. Isian awal hanya contoh dan tersimpan di peramban Anda.</p>
+      <div class="tiga"><label>Semester yang akan dijalani<select data-r="smt" data-f="r1">${op([1, 2, 3, 4, 5, 6, 7, 8].map(s => [s, 'Semester ' + s]), R.smt)}</select></label>
+      <label>IPS semester sebelumnya<select data-r="ips" data-f="r2">${op([[24, '3,00–4,00 (maks. 24 SKS)'], [21, '2,50–2,99 (maks. 21 SKS)'], [18, '2,00–2,49 (maks. 18 SKS)'], [15, '1,50–1,99 (maks. 15 SKS)'], [12, '0,00–1,49 (maks. 12 SKS)']], R.ips)}</select></label>
+      <label>Pola semester 7 dan 8<select data-r="pola" data-f="r3">${op([['A', 'Pola A: mata kuliah pilihan'], ['B', 'Pola B: Magang II penuh']], R.pola)}</select></label></div>
+      <div class="baris" style="margin:14px 0 26px"><button type="button" data-aksi="tandai" data-f="a1">Tandai lulus semua semester sebelumnya</button><button type="button" data-aksi="ulang" data-f="a2">Kembalikan ke contoh</button></div>
+      <div class="dua" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+      <section class="panel"><h2>Sudah lulus</h2><p>${sudah} dari 144 SKS</p>${[1, 2, 3, 4, 5, 6, 7, 8].map(s => {
+        const l = DATA.mk.filter(m => m.smt === s && sksR(m));
+        return `<details data-d="${s}"${terbuka.includes(String(s)) ? ' open' : ''}><summary>Semester ${s}: ${l.filter(m => R.lulus.includes(m.k)).length} dari ${l.length}</summary>${l.map(m => `<label class="cek"><input type="checkbox" data-lulus="${m.k}" data-f="l${m.k}"${R.lulus.includes(m.k) ? ' checked' : ''}><span>${m.k} ${esc(namaR(m))}</span>${sksR(m)} SKS</label>`).join('')}</details>`;
+      }).join('')}</section>
+      <section class="panel"><h2>Dapat diambil</h2><div class="total" aria-live="polite"><b>${tot}</b> dari maksimal ${batas} SKS${tot > batas ? `<br><span class="lebih">Melebihi batas ${tot - batas} SKS</span>` : ''}</div>
+      <button type="button" class="utama" data-aksi="isi" data-f="a3">Isi otomatis sampai semester ${R.smt}</button>
+      <div style="margin-top:12px">${bisa.map(m => `<label class="cek"><input type="checkbox" data-ambil="${m.k}" data-f="b${m.k}"${R.ambil.includes(m.k) ? ' checked' : ''}><span>${m.k} ${esc(namaR(m))}<small>Semester ${m.smt}</small></span>${sksR(m)} SKS</label>`).join('') || '<p>Tidak ada mata kuliah yang tersisa untuk diambil.</p>'}</div>
+      ${belum.length ? `<details data-d="belum"${terbuka.includes('belum') ? ' open' : ''}><summary>Belum memenuhi prasyarat: ${belum.length}</summary>${belum.map(m => `<div class="cek mati"><span>${m.k} ${esc(namaR(m))}<small>Kurang: ${esc(kurang(m).join(', '))}</small></span>${sksR(m)} SKS</div>`).join('')}</details>` : ''}
+      </section></div>
+      <p style="margin-top:18px">Semester 1 dan 2 maksimal 20 SKS. Penawaran mata kuliah mengikuti jadwal program studi, dan rencana akhir disetujui penasihat akademik. Dasarnya ada di <a href="#bab-9-5">Bab 9</a>.</p>
+      <h2>Trek dan blok pilihan</h2><p>Trek menentukan proyek Capstone. Mata kuliah pilihan boleh diambil dari bidang lain.</p>
+      <div class="trek">${DATA.trek.map(t => `<button type="button" data-trek="${t.id}" data-f="t${t.id}" aria-pressed="${t.id === R.trek}">${esc(t.n)}</button>`).join('')}</div>
+      <section class="panel"><h3>Capstone Project ${esc(tr.n)}</h3><ol>${tr.tahap.map(h => `<li>${esc(h)}</li>`).join('')}</ol>
+      <dl class="fakta"><dt>Prospek profesi</dt><dd>${esc(tr.prof)}</dd><dt>Okupasi awal</dt><dd>${tr.awal.map(esc).join('<br>')}</dd><dt>Okupasi lanjut</dt><dd>${tr.lanjut.map(esc).join('<br>')}</dd></dl>
+      ${R.pola === 'A' ? `<h3>Empat mata kuliah pilihan, 12 SKS</h3><div class="tiga">${R.p7.map((k, i) => `<label>Semester 7, pilihan ${i + 1}<select data-p7="${i}" data-f="p${i}">${pilOp(k, 7)}</select></label>`).join('')}<label>Semester 8<select data-p8 data-f="p8">${pilOp(R.p8, 8)}</select></label></div>
+      ${ganda ? '<p class="lebih" style="margin-top:12px">Ada mata kuliah pilihan yang sama. Pilih tiga yang berbeda untuk semester 7.</p>' : ''}
+      <div class="kartu" style="margin:16px 0">${[...new Set([...R.p7, R.p8])].map(k => kartu(MK[k])).join('')}</div><p><b>Profesi terkait:</b> ${esc(profil.join(', '))}.</p>` : '<p>Pada pola B, 12 SKS blok pilihan diisi Magang II penuh di semester 7. Semester 7 berjumlah 17 SKS dan semester 8 berisi Tugas Akhir 6 SKS.</p>'}</section>`;
+  }
+  function isiOtomatis() {
+    R.ambil = []; let t = 0;
+    for (const m of DATA.mk) if (m.smt <= R.smt && !R.lulus.includes(m.k) && sksR(m) && !kurang(m).length && t + sksR(m) <= batasR()) { R.ambil.push(m.k); t += sksR(m); }
+  }
+
+  /* ---------- Hitung capaian ---------- */
+  const contoh = () => [{ k: 'MK04', s: { CPMK071: 80, CPMK073: 70 } }, { k: 'MK18', s: { CPMK072: 60 } }];
+  let H = ambil('hitung', null) || contoh();
+  function hitung() {
+    isi.innerHTML = `<h1>Hitung capaian</h1><p class="lead">Masukkan skor CPMK (0–100) dari beberapa mata kuliah. Capaian CPL dihitung dengan rumus di <a href="#bab-16-4">Bab 16</a>. Isian awal hanya contoh.</p>${USULAN}
+      <div class="dua" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))"><div>
+      <div class="baris"><select id="tambah" data-f="h0" aria-label="Mata kuliah yang ditambahkan">${semua.filter(m => !H.some(h => h.k === m.k) && m.k !== 'MK39' && m.k !== 'MK42').map(m => `<option value="${m.k}">${m.k} ${esc(pendek(m))}</option>`).join('')}</select><button type="button" class="utama" data-aksi="tambah" data-f="h1">Tambah</button><button type="button" data-aksi="kosong" data-f="h2">Kosongkan</button></div>
+      ${H.map((h, i) => { const m = MK[h.k]; return `<section class="panel" style="margin-top:14px"><div class="baris" style="justify-content:space-between"><h3 style="margin:0"><a href="#${m.k.toLowerCase()}">${m.k}</a> ${esc(pendek(m))}, ${m.sks} SKS</h3><button type="button" data-hapus="${i}" aria-label="Hapus ${m.k}">Hapus</button></div><p data-nilai="${i}"></p>${m.c.map(x => `<label class="skor"><span><b>${x.cpmk}</b> (${x.cpl}, bobot ${x.b}%)<br>${esc(CPMK[x.cpmk].d)}</span><input type="number" min="0" max="100" step="any" inputmode="decimal" data-h="${i}" data-c="${x.cpmk}" value="${h.s[x.cpmk] ?? ''}" aria-label="Skor ${x.cpmk} ${m.k}"></label>`).join('')}</section>`; }).join('') || '<p style="margin-top:14px">Belum ada mata kuliah. Pilih satu lalu tekan Tambah.</p>'}
+      </div><section class="panel" id="hc" aria-live="polite"></section></div>`;
+    hasilHitung();
+  }
+  function hasilHitung() {
+    simpan('hitung', H);
+    const sah = v => typeof v === 'number' && v >= 0 && v <= 100, at = {}, ba = {}, dari = {};
+    H.forEach((h, i) => {
+      const m = MK[h.k]; let n = 0, w = 0;
+      for (const x of m.c) { const v = h.s[x.cpmk]; if (!sah(v)) continue; n += x.b * v; w += x.b; at[x.cpl] = (at[x.cpl] || 0) + m.sks * x.b * v; ba[x.cpl] = (ba[x.cpl] || 0) + m.sks * x.b; (dari[x.cpl] ??= new Set()).add(m.k); }
+      const na = n / 100, kat = na >= 80 ? 'sangat baik' : na >= 65 ? 'baik' : na >= 50 ? 'cukup' : 'kurang';
+      $(`[data-nilai="${i}"]`).textContent = w === 100 ? `Nilai akhir ${angka(na, 2)}, kategori ${kat}.` : `Skor terisi untuk ${w}% bobot. Nilai akhir muncul setelah semua skor diisi.`;
+    });
+    $('#hc').innerHTML = `<h2>Capaian CPL</h2>${DATA.cpl.map(c => ba[c.k] ? `<div class="hasil"><b>${c.k}</b><span class="ukur" style="height:14px"><i style="width:${at[c.k] / ba[c.k]}%"></i></span><span class="kanan">${angka(at[c.k] / ba[c.k])}</span></div>` : `<div class="hasil" style="color:var(--redup)"><span>${c.k}</span><span>Belum ada skor</span><span></span></div>`).join('')}
+      <p class="rumus" style="margin-top:16px">Capaian CPL = Σ (SKS × bobot CPMK × skor CPMK) ÷ Σ (SKS × bobot CPMK)</p>
+      <p>Hasil ini adalah capaian sementara dari mata kuliah yang dimasukkan, bukan nilai resmi.</p>`;
+  }
+
+  /* ---------- Isi buku ---------- */
+  const bagian = [...new Set(BUKU.map(b => b.bag))];
+  function buku() {
+    isi.innerHTML = `<h1>Isi buku</h1><p class="lead">Buku Panduan Akademik Kurikulum OBE 2027 dalam bentuk halaman web.</p>
+      <div class="isi-buku">${bagian.map(g => `<section><h2>${esc(g)}</h2>${BUKU.filter(b => b.bag === g).map(b => `<a href="#${b.id}"><b>${b.no}</b><span>${esc(b.j)}</span></a>`).join('')}</section>`).join('')}</div>`;
+  }
+  const BERBOBOT = ['bab-11', 'bab-12', 'bab-13', 'bab-14', 'bab-16', 'lampiran-a', 'lampiran-d'];
+  function bab(b, jangkar) {
+    if (isi.dataset.bab !== b.id) {
+      const i = BUKU.indexOf(b), l = BUKU[i - 1], n = BUKU[i + 1], nm = x => (x.no ? x.no + '. ' : '') + esc(x.j);
+      isi.innerHTML = `<div class="bab"><nav class="sisi" aria-label="Daftar isi buku">${bagian.map(g => `<p>${esc(g)}</p>${BUKU.filter(x => x.bag === g).map(x => `<a href="#${x.id}"${x === b ? ' aria-current="page"' : ''}>${nm(x)}</a>${x === b ? x.sub.map(s => `<a class="sub" href="#${s[0]}">${esc(s[1])}</a>`).join('') : ''}`).join('')}`).join('')}</nav>
+        <article class="prosa"><p class="pilihbab"><select id="ke-bab" aria-label="Pindah bab">${BUKU.map(x => `<option value="${x.id}"${x === b ? ' selected' : ''}>${nm(x)}</option>`).join('')}</select></p>
+        <h1>${nm(b)}</h1>${b.lead ? `<p class="lead">${b.lead}</p>` : ''}${BERBOBOT.includes(b.id) ? USULAN : ''}${b.h}
+        <div class="antar">${l ? `<a href="#${l.id}">Sebelumnya: ${nm(l)}</a>` : '<span></span>'}${n ? `<a href="#${n.id}">Berikutnya: ${nm(n)}</a>` : ''}</div></article></div>`;
+      isi.dataset.bab = b.id;
+      $$('[data-daftar]', isi).forEach(d => { d.className = 'kartu'; d.innerHTML = DATA[d.dataset.daftar].map(kartu).join(''); });
+      $$('.stack', isi).forEach(t => { const h = $$('thead th', t).map(x => x.textContent); if (h.length > 2) $$('tbody tr', t).forEach(r => { if (r.children.length === h.length) [...r.children].forEach((c, j) => j && (c.dataset.l = h[j])); }); });
+      $$('.scroll', isi).forEach(s => { if (s.scrollWidth > s.clientWidth) { s.tabIndex = 0; s.setAttribute('role', 'region'); s.setAttribute('aria-label', 'Tabel lebar, geser untuk melihat'); } });
+      const s = $('.sisi [aria-current]', isi); if (s) $('.sisi', isi).scrollTop = s.offsetTop - 120;
+    }
+    const el = jangkar && document.getElementById(jangkar);
+    if (el) { el.scrollIntoView(); el.classList.remove('kedip'); void el.offsetWidth; el.classList.add('kedip'); } else scrollTo(0, 0);
+  }
+
+  /* ---------- Pencarian ---------- */
+  let indeks;
+  const polos = h => { const d = document.createElement('div'); d.innerHTML = h.replace(/<\/(p|td|th|li|h2)>/g, ' $&').replace(/<img[^>]*>/g, ''); return d.textContent.replace(/\s+/g, ' ').trim(); };
+  function susunIndeks() {
+    indeks = [
+      ...semua.map(m => ({ g: 'Mata kuliah', h: m.k.toLowerCase(), j: `${m.k} ${m.n}`, t: `${m.d} ${m.en} ${m.c.flatMap(x => x.s).join('. ')}` })),
+      ...DATA.cpl.map(c => ({ g: 'Capaian', h: c.k.toLowerCase(), j: `${c.k} ${c.r}`, t: c.d })),
+      ...DATA.cpmk.map(c => ({ g: 'Capaian', h: c.cpl.toLowerCase(), j: `${c.k} (${c.cpl})`, t: c.d })),
+      ...DATA.ist.map(([a, b]) => ({ g: 'Istilah', h: 'tentang-buku-ini', j: a, t: b })),
+      ...BUKU.flatMap(b => {
+        const p = b.h.split(/(?=<h2 id=)/);
+        return p.map(s => { const m = s.match(/^<h2 id="([^"]+)">(.*?)<\/h2>/); return { g: 'Isi buku', h: m ? m[1] : b.id, j: m ? `${polos(m[2])} (${b.no || b.j})` : `${b.no} ${b.j}`.trim(), t: (m ? '' : polos(b.lead) + ' ') + polos(m ? s.slice(m[0].length) : s) }; });
+      })
+    ].map(x => ({ ...x, lj: x.j.toLowerCase(), lt: x.t.toLowerCase() }));
+  }
+  function tampilCari() {
+    const q = $('#q').value.trim().toLowerCase(), kata = q.split(/\s+/).filter(Boolean), out = $('#hasil');
+    if (q.length < 2) { out.innerHTML = '<p style="margin:10px">Ketik minimal dua huruf.</p>'; return; }
+    if (!indeks) susunIndeks();
+    const tanda = s => { let o = esc(s); const re = new RegExp('(' + kata.map(w => esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi'); return o.split(/(&\w+;)/).map((p, i) => i % 2 ? p : p.replace(re, '<mark>$1</mark>')).join(''); };
+    const l = indeks.filter(x => kata.every(w => x.lj.includes(w) || x.lt.includes(w))).map(x => ({ x, n: kata.reduce((a, w) => a + (x.lj.includes(w) ? 10 : 1), 0) + (x.lj.includes(q) ? 20 : 0) })).sort((a, b) => b.n - a.n);
+    out.innerHTML = l.length ? ['Mata kuliah', 'Capaian', 'Istilah', 'Isi buku'].map(g => {
+      const r = l.filter(y => y.x.g === g); if (!r.length) return '';
+      return `<h3>${g} (${r.length})</h3>` + r.slice(0, 8).map(({ x }) => { const i = Math.max(0, x.lt.indexOf(kata[0]) - 50); return `<a href="#${x.h}">${tanda(x.j)}<small>${i ? '… ' : ''}${tanda(x.t.slice(i, i + 150))}${x.t.length > i + 150 ? ' …' : ''}</small></a>`; }).join('');
+    }).join('') : '<p style="margin:10px">Tidak ditemukan. Coba kata lain atau kode mata kuliah.</p>';
+  }
+  const bukaCari = () => { if (!cari.open) cari.showModal(); $('#q').select(); tampilCari(); };
+
+  /* ---------- Rute ---------- */
+  const halaman = { beranda, capaian, katalog, rencana, hitung, buku };
+  const judul = { beranda: 'Peta kurikulum', capaian: 'Capaian', katalog: 'Mata kuliah', rencana: 'Rencana studi', hitung: 'Hitung capaian', buku: 'Isi buku' };
+  let kini = '';
+  const ulang = fn => { const f = document.activeElement?.dataset?.f; fn(); if (f) $(`[data-f="${f}"]`)?.focus({ preventScroll: true }); };
+  function rute() {
+    const h = location.hash.slice(1).toLowerCase() || 'beranda', K = h.toUpperCase();
+    if (cari.open) cari.close();
+    $('#menu').classList.remove('buka'); $('#b-menu').setAttribute('aria-expanded', 'false');
+    if (MK[K]) { if (!kini) tampil('beranda'); bukaMK(K); return; }
+    if (laci.open) { laci.dataset.diam = 1; laci.close(); }
+    if (h === kini) return;
+    tampil(h);
+  }
+  function tampil(h) {
+    const b = halaman[h] || CPL[h.toUpperCase()] ? null : BUKU.find(x => x.id === h || x.h.includes(`id="${h}"`));
+    let menu = h;
+    if (b) { bab(b, b.id === h ? '' : h); menu = 'buku'; document.title = (b.no ? b.no + ' ' : '') + b.j; }
+    else {
+      delete isi.dataset.bab;
+      if (CPL[h.toUpperCase()]) { cplPilih = h.toUpperCase(); menu = 'capaian'; }
+      if (!halaman[menu]) h = menu = 'beranda';
+      halaman[menu](); scrollTo(0, 0); document.title = judul[menu] + ', Kurikulum 2027';
+    }
+    $$('#menu a').forEach(a => a.hash === '#' + menu ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+    kini = h;
+  }
+  laci.addEventListener('close', () => {
+    if (laci.dataset.diam) { delete laci.dataset.diam; return; }
+    try { history.replaceState(null, '', '#' + (kini || 'beranda')); } catch {}
+  });
+
+  document.addEventListener('click', e => {
+    if (e.target === laci) return laci.close();
+    if (e.target === cari) return cari.close();
+    const a = e.target.closest('a[href^="#"]');
+    if (a) {
+      if ('lompat' in a.dataset) { e.preventDefault(); isi.focus(); return; }
+      if (a.hash === location.hash) { e.preventDefault(); if (cari.open) cari.close(); const h = a.hash.slice(1); if (h !== kini) { kini = kini || 'beranda'; rute(); } else if (isi.dataset.bab) tampil(h); }
+      return;
+    }
+    const b = e.target.closest('button'); if (!b) return;
+    const d = b.dataset;
+    if (d.mk) location.hash = d.mk.toLowerCase();
+    else if (d.cpl) { sorot = sorot === d.cpl ? null : d.cpl; warnai(); }
+    else if ('pl' in d) { plPilih = d.pl || null; const c = DATA.cpl.find(x => x.pl.includes(plPilih)); if (plPilih && !CPL[cplPilih].pl.includes(plPilih)) cplPilih = c.k; ulang(capaian); }
+    else if (d.pilih) { cplPilih = d.pilih; ulang(capaian); if (innerWidth <= 900) $('.panel', isi).scrollIntoView(); }
+    else if ('tutup' in d) laci.close();
+    else if (d.treklaci) { trekLaci = d.treklaci; const s = laci.scrollTop; bukaMK('MK37'); laci.scrollTop = s; $(`[data-treklaci="${trekLaci}"]`).focus({ preventScroll: true }); }
+    else if (d.trek) { const t = DATA.trek.find(x => x.id === d.trek); Object.assign(R, { trek: t.id, p7: [...t.p7], p8: t.p8[0] }); ulang(rencana); }
+    else if (d.hapus) { H.splice(+d.hapus, 1); hitung(); $('#tambah').focus({ preventScroll: true }); }
+    else if (d.aksi === 'tandai') { R.lulus = DATA.mk.filter(m => m.smt < R.smt).map(m => m.k); ulang(rencana); }
+    else if (d.aksi === 'ulang') { R = awalRencana(); ulang(rencana); }
+    else if (d.aksi === 'isi') { isiOtomatis(); ulang(rencana); }
+    else if (d.aksi === 'tambah') { const k = $('#tambah').value; if (k) H.push({ k, s: {} }); ulang(hitung); }
+    else if (d.aksi === 'kosong') { H = []; ulang(hitung); }
+    else if (b.id === 'b-cari') bukaCari();
+    else if (b.id === 'b-menu') b.setAttribute('aria-expanded', $('#menu').classList.toggle('buka'));
+    else if (b.id === 'b-tema') { const r = document.documentElement, gelap = getComputedStyle(r).colorScheme === 'dark' || getComputedStyle(r).colorScheme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = gelap ? 'light' : 'dark'; simpan('tema', r.dataset.theme); }
+  });
+  document.addEventListener('change', e => {
+    const d = e.target.dataset, v = e.target.value;
+    if (d.saring) { saring[d.saring] = v; isiKatalog(); }
+    else if (d.r) { R[d.r] = d.r === 'pola' ? v : +v; ulang(rencana); }
+    else if (d.lulus) { R.lulus = e.target.checked ? [...R.lulus, d.lulus] : R.lulus.filter(k => k !== d.lulus); ulang(rencana); }
+    else if (d.ambil) { R.ambil = e.target.checked ? [...R.ambil, d.ambil] : R.ambil.filter(k => k !== d.ambil); ulang(rencana); }
+    else if (d.p7) { R.p7[+d.p7] = v; ulang(rencana); }
+    else if ('p8' in d) { R.p8 = v; ulang(rencana); }
+    else if (e.target.id === 'ke-bab') location.hash = v;
+  });
+  document.addEventListener('input', e => {
+    const d = e.target.dataset;
+    if (d.saring === 'q') { saring.q = e.target.value; isiKatalog(); }
+    else if (d.h) { const n = e.target.valueAsNumber; if (Number.isNaN(n)) delete H[+d.h].s[d.c]; else H[+d.h].s[d.c] = n; e.target.setCustomValidity(n < 0 || n > 100 ? 'Skor 0 sampai 100' : ''); hasilHitung(); }
+    else if (e.target.id === 'q') tampilCari();
+  });
+  $('.cari-atas').addEventListener('submit', e => { if (e.submitter?.value === 'x' && document.activeElement !== $('#q')) return; e.preventDefault(); const a = $('#hasil a'); if (a) a.click(); });
+  const tunjuk = e => { const k = e.target.closest?.('.kot'); warnai(k?.dataset.mk); };
+  isi.addEventListener('mouseover', tunjuk); isi.addEventListener('focusin', tunjuk);
+  isi.addEventListener('mouseleave', () => warnai());
+  document.addEventListener('keydown', e => {
+    if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !e.target.closest('input,select,textarea'))) { e.preventDefault(); bukaCari(); }
+  });
+  for (const [id, k] of [['draf', 'draf'], ['usulan', 'bobotUsulan'], ['unduh', 'unduhan']]) if (!PENGATURAN[k]) $('#' + id).remove();
+  addEventListener('hashchange', rute);
+  const tema = ambil('tema', null); if (tema) document.documentElement.dataset.theme = tema;
+  rute();
+}

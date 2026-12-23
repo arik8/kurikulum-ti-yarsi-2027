@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Panduan kurikulum 2027</title>
+<meta name="claude:search" content="Buku panduan akademik interaktif Kurikulum OBE 2027 Program Studi Teknik Informatika Universitas YARSI. Berisi peta mata kuliah per semester, penelusuran capaian pembelajaran lulusan, katalog mata kuliah wajib dan pilihan, rencana studi, hitung capaian, dan isi lengkap buku.">
+<meta name="description" content="Buku panduan akademik interaktif Kurikulum OBE 2027 Program Studi Teknik Informatika Universitas YARSI.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/gaya.css">
+</head>
+<body>
+<a class="lompat" href="#isi" data-lompat>Lompat ke isi</a>
+<header class="atas">
+  <a class="merek" href="#beranda"><img src="assets/logo-yarsi.png" alt="Universitas YARSI" width="409" height="159"><span>Teknik Informatika<br>Kurikulum 2027</span></a>
+  <nav id="menu" aria-label="Menu utama">
+    <a href="#beranda">Peta kurikulum</a>
+    <a href="#capaian">Capaian</a>
+    <a href="#katalog">Mata kuliah</a>
+    <a href="#rencana">Rencana studi</a>
+    <a href="#hitung">Hitung capaian</a>
+    <a href="#buku">Isi buku</a>
+  </nav>
+  <div class="alat">
+    <button type="button" id="b-cari" aria-label="Cari di seluruh panduan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg><span>Cari</span></button>
+    <button type="button" id="b-tema" aria-label="Ganti tampilan terang atau gelap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="penuh"/></svg></button>
+    <button type="button" id="b-menu" aria-expanded="false" aria-controls="menu">Menu</button>
+  </div>
+</header>
+<p class="draf" id="draf"><b>Draf.</b> Panduan ini belum disahkan dan isinya masih dapat berubah.</p>
+<main id="isi" tabindex="-1"><noscript><p>Panduan interaktif ini memerlukan JavaScript. Versi Word dan PDF tersedia di folder unduhan.</p></noscript></main>
+<footer class="bawah">
+  <p><b>Buku Panduan Akademik Kurikulum OBE 2027</b><br>Program Studi Teknik Informatika, Fakultas Teknologi Informasi, Universitas YARSI</p>
+  <p id="unduh">Unduh buku: <a href="unduhan/Buku_Panduan_Akademik_Kurikulum_OBE_TI_YARSI_2027.pdf">PDF</a> atau <a href="unduhan/Buku_Panduan_Akademik_Kurikulum_OBE_TI_YARSI_2027.docx">Word</a></p>
+  <p id="usulan">Bobot penilaian pada panduan ini masih berstatus usulan rancangan dan belum menjadi keputusan program studi.</p>
+</footer>
+<dialog id="laci" aria-labelledby="laci-judul"></dialog>
+<dialog id="cari" aria-label="Pencarian">
+  <form method="dialog" class="cari-atas"><input type="search" id="q" placeholder="Nama mata kuliah, kode, CPL, atau topik" aria-label="Kata kunci" autocomplete="off"><button value="x">Tutup</button></form>
+  <div id="hasil" aria-live="polite"></div>
+</dialog>
+<script src="js/pengaturan.js"></script>
+<script src="js/data.js"></script>
+<script src="js/buku.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
