@@ -21,6 +21,13 @@ Sunting `js/pengaturan.js`:
 - `bobotUsulan: false` menghapus catatan bobot penilaian;
 - `unduhan: false` menghapus tautan unduh Word dan PDF.
 
+## Menampilkan menu Saran
+
+1. Buat formulir di [Google Form](https://forms.google.com) dan salin tautannya dari tombol **Kirim**.
+2. Tempel di `js/pengaturan.js` pada `formulirSaran`, di antara tanda petik.
+
+Menu **Saran**, formulir di dalam halaman, dan tautan "Beri masukan" di setiap mata kuliah dan bab akan muncul. Selama kosong, semuanya tersembunyi. Formulir hanya tampil langsung di halaman bila tautannya berawalan `docs.google.com/forms`; tautan pendek `forms.gle` tampil sebagai tombol.
+
 ## Isi folder
 
 | Berkas | Isi |

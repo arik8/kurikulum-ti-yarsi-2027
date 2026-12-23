@@ -42,6 +42,7 @@
         <a href="#rencana"><b>Susun rencana studi</b><span>Periksa prasyarat, batas SKS, trek, dan blok pilihan.</span></a>
         <a href="#hitung"><b>Hitung capaian</b><span>Masukkan skor CPMK dan lihat capaian CPL.</span></a>
         <a href="#buku"><b>Baca isi buku</b><span>Tahapan perumusan, pemetaan, penilaian, mutu, dan lampiran.</span></a>
+        ${FORM ? '<a href="#saran"><b>Beri saran</b><span>Sampaikan masukan tentang kurikulum kepada program studi.</span></a>' : ''}
       </div>`;
     warnai();
   }
@@ -138,7 +139,7 @@
       ${m.bk.length ? `<dt>Bahan kajian</dt><dd>${m.bk.map(b => b + (DATA.bk[b] ? ' ' + esc(DATA.bk[b]) : '')).join('<br>')}</dd>` : ''}
       ${m.ka.length ? `<dt>Area CS2023</dt><dd>${m.ka.map(a => esc(DATA.area[a] || a)).join(', ')}</dd>` : ''}</dl>
       ${blok ? '<p><a href="#rencana">Susun isi blok pilihan</a></p>' : ''}
-      <h3>CPMK, Sub-CPMK, dan penilaian</h3>${USULAN}${cpmk}${capstone}`;
+      <h3>CPMK, Sub-CPMK, dan penilaian</h3>${USULAN}${cpmk}${capstone}${ajakan(m.k + ' ' + m.n)}`;
     if (!laci.open) laci.showModal();
     laci.scrollTop = 0;
   }
@@ -232,7 +233,7 @@
       const i = BUKU.indexOf(b), l = BUKU[i - 1], n = BUKU[i + 1], nm = x => (x.no ? x.no + '. ' : '') + esc(x.j);
       isi.innerHTML = `<div class="bab"><nav class="sisi" aria-label="Daftar isi buku">${bagian.map(g => `<p>${esc(g)}</p>${BUKU.filter(x => x.bag === g).map(x => `<a href="#${x.id}"${x === b ? ' aria-current="page"' : ''}>${nm(x)}</a>${x === b ? x.sub.map(s => `<a class="sub" href="#${s[0]}">${esc(s[1])}</a>`).join('') : ''}`).join('')}`).join('')}</nav>
         <article class="prosa"><p class="pilihbab"><select id="ke-bab" aria-label="Pindah bab">${BUKU.map(x => `<option value="${x.id}"${x === b ? ' selected' : ''}>${nm(x)}</option>`).join('')}</select></p>
-        <h1>${nm(b)}</h1>${b.lead ? `<p class="lead">${b.lead}</p>` : ''}${BERBOBOT.includes(b.id) ? USULAN : ''}${b.h}
+        <h1>${nm(b)}</h1>${b.lead ? `<p class="lead">${b.lead}</p>` : ''}${BERBOBOT.includes(b.id) ? USULAN : ''}${b.h}${ajakan((b.no ? b.no + '. ' : '') + b.j)}
         <div class="antar">${l ? `<a href="#${l.id}">Sebelumnya: ${nm(l)}</a>` : '<span></span>'}${n ? `<a href="#${n.id}">Berikutnya: ${nm(n)}</a>` : ''}</div></article></div>`;
       isi.dataset.bab = b.id;
       $$('[data-daftar]', isi).forEach(d => { d.className = 'kartu'; d.innerHTML = DATA[d.dataset.daftar].map(kartu).join(''); });
@@ -242,6 +243,22 @@
     }
     const el = jangkar && document.getElementById(jangkar);
     if (el) { el.scrollIntoView(); el.classList.remove('kedip'); void el.offsetWidth; el.classList.add('kedip'); } else scrollTo(0, 0);
+  }
+
+  /* ---------- Saran dan masukan ---------- */
+  // Hanya tautan Google Form yang diterima; tanpa tautan, menu dan ajakan memberi masukan tidak tampil.
+  const FORM = /^https:\/\/(docs\.google\.com\/forms\/|forms\.gle\/)/.test(PENGATURAN.formulirSaran || '') ? PENGATURAN.formulirSaran : '';
+  let topik = '';
+  const ajakan = t => FORM ? `<p><a href="#saran" data-topik="${esc(t)}">Beri masukan tentang ${esc(t)}</a></p>` : '';
+  function saran() {
+    const u = new URL(FORM), penuh = u.hostname === 'docs.google.com';
+    if (penuh && topik && PENGATURAN.isianTopik) { u.searchParams.set('usp', 'pp_url'); u.searchParams.set(PENGATURAN.isianTopik, topik); }
+    const s = new URL(u); s.searchParams.set('embedded', 'true');
+    isi.innerHTML = `<h1>Saran dan masukan</h1><p class="lead">Sampaikan pendapat Anda tentang kurikulum ini, misalnya isi mata kuliah, urutan semester, capaian, penilaian, atau kebutuhan industri.</p>
+      ${topik ? `<p>Topik: <b>${esc(topik)}</b>${penuh && PENGATURAN.isianTopik ? '' : '. Mohon tuliskan topik ini di formulir.'}</p>` : ''}
+      <p><a class="tombol" href="${esc(u.href)}" target="_blank" rel="noopener">Buka formulir di tab baru</a></p>
+      <p>Masukan dikirim lewat Google Form dan diterima oleh program studi.</p>
+      ${penuh ? `<iframe class="formulir" src="${esc(s.href)}" title="Formulir saran dan masukan kurikulum"></iframe>` : ''}`;
   }
 
   /* ---------- Pencarian ---------- */
@@ -273,8 +290,8 @@
   const bukaCari = () => { if (!cari.open) cari.showModal(); $('#q').select(); tampilCari(); };
 
   /* ---------- Rute ---------- */
-  const halaman = { beranda, capaian, katalog, rencana, hitung, buku };
-  const judul = { beranda: 'Peta kurikulum', capaian: 'Capaian', katalog: 'Mata kuliah', rencana: 'Rencana studi', hitung: 'Hitung capaian', buku: 'Isi buku' };
+  const halaman = { beranda, capaian, katalog, rencana, hitung, buku, ...(FORM && { saran }) };
+  const judul = { beranda: 'Peta kurikulum', capaian: 'Capaian', katalog: 'Mata kuliah', rencana: 'Rencana studi', hitung: 'Hitung capaian', buku: 'Isi buku', saran: 'Saran dan masukan' };
   let kini = '';
   const ulang = fn => { const f = document.activeElement?.dataset?.f; fn(); if (f) $(`[data-f="${f}"]`)?.focus({ preventScroll: true }); };
   function rute() {
@@ -309,6 +326,7 @@
     if (e.target === cari) return cari.close();
     const a = e.target.closest('a[href^="#"]');
     if (a) {
+      if (a.hash === '#saran') { topik = a.dataset.topik || ''; if (kini === 'saran') saran(); }
       if ('lompat' in a.dataset) { e.preventDefault(); isi.focus(); return; }
       if (a.hash === location.hash) { e.preventDefault(); if (cari.open) cari.close(); const h = a.hash.slice(1); if (h !== kini) { kini = kini || 'beranda'; rute(); } else if (isi.dataset.bab) tampil(h); }
       return;
@@ -355,6 +373,7 @@
   document.addEventListener('keydown', e => {
     if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !e.target.closest('input,select,textarea'))) { e.preventDefault(); bukaCari(); }
   });
+  if (!FORM) $('#menu-saran').remove();
   for (const [id, k] of [['draf', 'draf'], ['usulan', 'bobotUsulan'], ['unduh', 'unduhan']]) if (!PENGATURAN[k]) $('#' + id).remove();
   addEventListener('hashchange', rute);
   const tema = ambil('tema', null); if (tema) document.documentElement.dataset.theme = tema;
