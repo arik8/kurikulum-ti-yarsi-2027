@@ -83,8 +83,25 @@
       <section class="panel" aria-live="polite"><h2>${c.k}</h2><p>${esc(c.d)}</p>
       <p><span class="tag">${esc(c.r)}</span>${c.pl.map(p => `<span class="tag">${p} ${esc(DATA.pl.find(q => q.k === p).u)}</span>`).join('')}<span class="tag">Setara ${angka(c.sks, 2)} SKS</span></p>
       <p class="catat">Panjang batang menunjukkan SKS × bobot. Persentase adalah bobot CPMK dalam nilai mata kuliah${PENGATURAN.bobotUsulan ? ', masih berstatus usulan' : ''}. Huruf s menandai semester.</p>${cpmk}</section></div>
-      <h2>Matriks bobot CPL pada mata kuliah</h2><p>Angka adalah persentase nilai mata kuliah yang mengukur CPL tersebut. Jumlah setiap baris 100.</p>
-      <div class="scroll matriks" tabindex="0" role="region" aria-label="Matriks bobot CPL"><table><thead><tr><th scope="col">Mata kuliah</th>${DATA.cpl.map(x => `<th scope="col" class="c">${x.k}</th>`).join('')}</tr></thead><tbody>${DATA.mk.map(m => `<tr><th scope="row"><a href="#${m.k.toLowerCase()}">${m.k} ${esc(pendek(m))}</a></th>${DATA.cpl.map(x => { const b = bobot(m, x.k); return b ? `<td class="${b > 50 ? 'h3' : b > 25 ? 'h2' : 'h1'}">${b}</td>` : '<td></td>'; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+      ${matriks()}`;
+  }
+
+  // Dua cara baca: bobot berjumlah 100% per mata kuliah, porsi berjumlah 100% per CPL.
+  let caraMatriks = 'bobot';
+  const sksCpl = c => DATA.mk.reduce((a, m) => a + m.sks * bobot(m, c) / 100, 0);
+  function matriks() {
+    const porsi = caraMatriks === 'porsi', total = Object.fromEntries(DATA.cpl.map(c => [c.k, sksCpl(c.k)]));
+    const satu = v => v.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const sel = (m, c) => {
+      const b = bobot(m, c); if (!b) return '<td></td>';
+      const v = porsi ? m.sks * b / total[c] : b, [t, s] = porsi ? [25, 10] : [50, 25];
+      return `<td class="${v > t ? 'h3' : v > s ? 'h2' : 'h1'}">${porsi ? satu(v) : v}</td>`;
+    };
+    const kaki = (n, f) => `<tr class="grup"><th scope="row">${n}</th>${DATA.cpl.map(c => `<td><b>${f(c.k)}</b></td>`).join('')}${porsi ? '' : '<td></td>'}</tr>`;
+    return `<section id="matriks"><h2>Matriks CPL dan mata kuliah</h2>
+      <div class="sorot" role="group" aria-label="Cara membaca matriks"><button type="button" class="pil" data-cara="bobot" data-f="cb" aria-pressed="${!porsi}">Bobot dalam mata kuliah</button><button type="button" class="pil" data-cara="porsi" data-f="cp" aria-pressed="${porsi}">Porsi dalam CPL</button></div>
+      <p>${porsi ? '<b>Dibaca per kolom, setiap CPL berjumlah 100%.</b> Angka adalah porsi mata kuliah dalam satu CPL, yaitu SKS × bobot ÷ SKS setara CPL. Karena pembulatan, jumlah angka yang tampil dapat berselisih 0,1.' : '<b>Dibaca per baris, setiap mata kuliah berjumlah 100%.</b> Angka adalah persentase nilai mata kuliah yang mengukur CPL tersebut. Kolomnya tidak dijumlahkan.'}</p>
+      <div class="scroll matriks" tabindex="0" role="region" aria-label="${porsi ? 'Porsi mata kuliah dalam CPL' : 'Bobot CPL dalam mata kuliah'}"><table><thead><tr><th scope="col">Mata kuliah</th>${DATA.cpl.map(x => `<th scope="col" class="c">${x.k}</th>`).join('')}${porsi ? '' : '<th scope="col" class="c">Jumlah</th>'}</tr></thead><tbody>${DATA.mk.map(m => `<tr><th scope="row"><a href="#${m.k.toLowerCase()}">${m.k} ${esc(pendek(m))}</a></th>${DATA.cpl.map(x => sel(m, x.k)).join('')}${porsi ? '' : `<td><b>${m.c.reduce((a, x) => a + x.b, 0)}</b></td>`}</tr>`).join('')}${porsi ? kaki('Jumlah (%)', () => 100) : ''}${kaki('SKS setara', c => satu(+total[c].toFixed(6)))}</tbody></table></div></section>`;
   }
 
   /* ---------- Katalog ---------- */
@@ -337,6 +354,7 @@
     else if (d.cpl) { sorot = sorot === d.cpl ? null : d.cpl; warnai(); }
     else if ('pl' in d) { plPilih = d.pl || null; const c = DATA.cpl.find(x => x.pl.includes(plPilih)); if (plPilih && !CPL[cplPilih].pl.includes(plPilih)) cplPilih = c.k; ulang(capaian); }
     else if (d.pilih) { cplPilih = d.pilih; ulang(capaian); if (innerWidth <= 900) $('.panel', isi).scrollIntoView(); }
+    else if (d.cara) { caraMatriks = d.cara; ulang(() => { $('#matriks').outerHTML = matriks(); }); }
     else if ('tutup' in d) laci.close();
     else if (d.treklaci) { trekLaci = d.treklaci; const s = laci.scrollTop; bukaMK('MK37'); laci.scrollTop = s; $(`[data-treklaci="${trekLaci}"]`).focus({ preventScroll: true }); }
     else if (d.trek) { const t = DATA.trek.find(x => x.id === d.trek); Object.assign(R, { trek: t.id, p7: [...t.p7], p8: t.p8[0] }); ulang(rencana); }
