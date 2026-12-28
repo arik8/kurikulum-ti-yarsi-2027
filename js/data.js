@@ -3371,7 +3371,7 @@ const DATA = {
 "kel": "D",
 "pra": "Minimal 94 SKS lulus, termasuk Capstone Project",
 "pr": [],
-"d": "Magang 6 bulan (setara 810 jam) pada mitra eksternal yang relevan, dibimbing dosen dan pembimbing industri.",
+"d": "Magang 6 bulan pada mitra eksternal yang relevan, dibimbing dosen dan pembimbing industri, dalam paket 12, 15, 18, atau 20 SKS. Paket acuannya 18 SKS (810 jam).",
 "bk": [
 "BK01",
 "BK03",
@@ -7489,6 +7489,36 @@ const DATA = {
 ],
 "j": "tetap",
 "at": "Setara"
+}
+],
+"paket": [
+{
+"sks": 12,
+"jam": 540,
+"minggu": 21,
+"mk": 2,
+"total": 144
+},
+{
+"sks": 15,
+"jam": 675,
+"minggu": 26,
+"mk": 1,
+"total": 144
+},
+{
+"sks": 18,
+"jam": 810,
+"minggu": 31,
+"mk": 0,
+"total": 144
+},
+{
+"sks": 20,
+"jam": 900,
+"minggu": 35,
+"mk": 0,
+"total": 146
 }
 ],
 "ist": [

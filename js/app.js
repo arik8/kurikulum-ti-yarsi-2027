@@ -101,7 +101,7 @@
     const kaki = (n, f) => `<tr class="grup"><th scope="row">${n}</th>${DATA.cpl.map(c => `<td><b>${f(c.k)}</b></td>`).join('')}${porsi ? '' : '<td></td>'}</tr>`;
     return `<section id="matriks"><h2>Matriks CPL dan mata kuliah</h2>
       <div class="sorot" role="group" aria-label="Cara membaca matriks"><button type="button" class="pil" data-cara="bobot" data-f="cb" aria-pressed="${!porsi}">Bobot dalam mata kuliah</button><button type="button" class="pil" data-cara="porsi" data-f="cp" aria-pressed="${porsi}">Porsi dalam CPL</button></div>
-      <p>${porsi ? '<b>Dibaca per kolom, setiap CPL berjumlah 100%.</b> Angka adalah porsi mata kuliah dalam satu CPL, yaitu SKS × bobot ÷ SKS setara CPL. Karena pembulatan, jumlah angka yang tampil dapat berselisih 0,1.' : '<b>Dibaca per baris, setiap mata kuliah berjumlah 100%.</b> Angka adalah persentase nilai mata kuliah yang mengukur CPL tersebut. Kolomnya tidak dijumlahkan.'}</p>
+      <p>${porsi ? '<b>Dibaca per kolom, setiap CPL berjumlah 100%.</b> Angka adalah porsi mata kuliah dalam satu CPL, yaitu SKS × bobot ÷ SKS setara CPL. Karena pembulatan, jumlah angka yang tampil dapat berselisih 0,1. Magang I dihitung dengan paket acuan 18 SKS.' : '<b>Dibaca per baris, setiap mata kuliah berjumlah 100%.</b> Angka adalah persentase nilai mata kuliah yang mengukur CPL tersebut. Kolomnya tidak dijumlahkan.'}</p>
       <div class="scroll matriks" tabindex="0" role="region" aria-label="${porsi ? 'Porsi mata kuliah dalam CPL' : 'Bobot CPL dalam mata kuliah'}"><table><thead><tr><th scope="col">Mata kuliah</th>${DATA.cpl.map(x => `<th scope="col" class="c">${x.k}</th>`).join('')}${porsi ? '' : '<th scope="col" class="c">Jumlah</th>'}</tr></thead><tbody>${DATA.mk.map(m => `<tr><th scope="row"><a href="#${m.k.toLowerCase()}">${m.k} ${esc(pendek(m))}</a></th>${DATA.cpl.map(x => sel(m, x.k)).join('')}${porsi ? '' : `<td><b>${m.c.reduce((a, x) => a + x.b, 0)}</b></td>`}</tr>`).join('')}${porsi ? kaki('Jumlah (%)', () => 100) : ''}${kaki('SKS setara', c => satu(+total[c].toFixed(6)))}</tbody></table></div></section>`;
   }
 
@@ -135,6 +135,7 @@
   }
 
   /* ---------- Rincian mata kuliah ---------- */
+  const tabelPaket = () => `<h3>Pilihan paket</h3><div class="scroll"><table><thead><tr><th scope="col">Paket</th><th scope="col" class="c">Jam</th><th scope="col">MK pilihan pengganti</th><th scope="col" class="c">Total lulus</th></tr></thead><tbody>${DATA.paket.map(p => `<tr><td><b>${p.sks} SKS</b></td><td class="c">${p.jam}</td><td>${p.mk ? `${p.mk} MK (${p.mk * 3} SKS)` : '–'}</td><td class="c">${p.total} SKS</td></tr>`).join('')}</tbody></table></div><p>MK pilihan pengganti ditempuh di luar blok pilihan 12 SKS. Selengkapnya ada di <a href="#bab-17-4">Bab 17</a>.</p>`;
   let trekLaci = 'AI';
   const taut = m => `<a href="#${m.k.toLowerCase()}">${m.k} ${esc(pendek(m))}</a>`;
   function bukaMK(k) {
@@ -148,7 +149,7 @@
       ${tr.tahap.map(h => `<p><b>${esc(h)}</b></p><ul>${tr.sub.filter(s => s.tahap === h).map(s => `<li>${s.cpmk}: ${esc(s.s)}</li>`).join('')}</ul>`).join('')}`;
     laci.innerHTML = `<div class="laci-atas"><span>${m.k}</span><button type="button" data-tutup>Tutup</button></div>
       <h2 id="laci-judul">${esc(m.n)}</h2><p class="en" lang="en">${esc(m.en)}</p><p>${esc(m.d)}</p>
-      <dl class="fakta"><dt>Beban</dt><dd>${m.sks} SKS (${m.t} teori, ${m.p} praktik)</dd><dt>Semester</dt><dd>${m.smt}</dd>
+      <dl class="fakta"><dt>Beban</dt><dd>${k === 'MK38' ? `Paket ${DATA.paket.map(p => p.sks).join(', ')} SKS, dengan acuan 18 SKS` : `${m.sks} SKS (${m.t} teori, ${m.p} praktik)`}</dd><dt>Semester</dt><dd>${m.smt}</dd>
       <dt>Kategori</dt><dd>${esc(m.kat)}${m.bid ? ', bidang ' + esc(m.bid) : ''}</dd>
       <dt>Prasyarat</dt><dd>${m.pr.length ? m.pr.map(p => taut(MK[p])).join('<br>') : esc(m.pra || 'Tidak ada')}</dd>
       ${lj.length ? `<dt>Lanjutan</dt><dd>${lj.map(taut).join('<br>')}</dd>` : ''}
@@ -157,6 +158,7 @@
       <dt>Bobot CPL</dt><dd>${cpl.map(([c, b]) => `${c} ${b}%`).join(', ')}</dd>
       ${m.bk.length ? `<dt>Bahan kajian</dt><dd>${m.bk.map(b => b + (DATA.bk[b] ? ' ' + esc(DATA.bk[b]) : '')).join('<br>')}</dd>` : ''}
       ${m.ka.length ? `<dt>Area CS2023</dt><dd>${m.ka.map(a => esc(DATA.area[a] || a)).join(', ')}</dd>` : ''}</dl>
+      ${k === 'MK38' ? tabelPaket() : ''}
       ${blok ? '<p><a href="#rencana">Susun isi blok pilihan</a></p>' : ''}
       <h3>CPMK, Sub-CPMK, dan penilaian</h3>${USULAN}${cpmk}${capstone}${ajakan(m.k + ' ' + m.n)}`;
     if (!laci.open) laci.showModal();
@@ -164,10 +166,21 @@
   }
 
   /* ---------- Rencana studi ---------- */
-  const awalRencana = () => ({ smt: 3, ips: 24, lulus: DATA.mk.filter(m => m.smt < 3).map(m => m.k), ambil: [], pola: 'A', trek: 'AI', p7: [...DATA.trek[0].p7], p8: DATA.trek[0].p8[0] });
-  let R = ambil('rencana', null) || awalRencana();
-  const sksR = m => R.pola === 'B' ? (m.k === 'MK39' ? 12 : m.k === 'MK42' ? 0 : m.sks) : m.sks;
-  const namaR = m => m.k === 'MK39' ? (R.pola === 'B' ? 'Magang II penuh' : 'Blok Pilihan 1: tiga mata kuliah pilihan') : m.k === 'MK42' ? 'Blok Pilihan 2: satu mata kuliah pilihan' : m.n;
+  const awalRencana = () => ({ smt: 3, ips: 24, lulus: DATA.mk.filter(m => m.smt < 3).map(m => m.k), ambil: [], pola: 'A', magang: 18, ganti: [], trek: 'AI', p7: [...DATA.trek[0].p7], p8: DATA.trek[0].p8[0] });
+  let R = { ...awalRencana(), ...ambil('rencana', {}) };
+  const paketR = () => DATA.paket.find(p => p.sks === R.magang);
+  // MK dalam rencana: struktur kurikulum ditambah MK pilihan pengganti untuk paket Magang I 12 dan 15 SKS.
+  const daftarR = () => [...DATA.mk, ...R.ganti.map(k => MK[k])].filter(m => sksR(m)).sort((a, b) => a.smt - b.smt);
+  function aturGanti() {
+    const blok = R.pola === 'A' ? [...R.p7, R.p8] : [], tr = DATA.trek.find(t => t.id === R.trek);
+    const calon = [...tr.p8, ...tr.p7, ...DATA.pil.map(p => p.k)].filter(k => !blok.includes(k));
+    R.ganti = [...new Set(R.ganti.filter(k => MK[k] && !blok.includes(k)))].slice(0, paketR().mk);
+    for (const k of calon) if (R.ganti.length < paketR().mk && !R.ganti.includes(k)) R.ganti.push(k);
+    const ada = new Set(daftarR().map(m => m.k));
+    R.lulus = R.lulus.filter(k => ada.has(k)); R.ambil = R.ambil.filter(k => ada.has(k));
+  }
+  const sksR = m => m.k === 'MK38' ? R.magang : R.pola === 'B' ? (m.k === 'MK39' ? 12 : m.k === 'MK42' ? 0 : m.sks) : m.sks;
+  const namaR = m => m.bid ? m.n + ' (pengganti Magang I)' : m.k === 'MK39' ? (R.pola === 'B' ? 'Magang II penuh' : 'Blok Pilihan 1: tiga mata kuliah pilihan') : m.k === 'MK42' ? 'Blok Pilihan 2: satu mata kuliah pilihan' : m.n;
   const jml = l => l.reduce((a, k) => a + sksR(MK[k]), 0);
   function kurang(m) {
     const sks = jml(R.lulus), k = m.pr.filter(p => !R.lulus.includes(p));
@@ -178,8 +191,8 @@
   const batasR = () => R.smt <= 2 ? (R.smt === 1 ? 20 : Math.min(20, R.ips)) : R.ips;
   function rapikan() { R.ambil = R.ambil.filter(k => !R.lulus.includes(k) && sksR(MK[k]) && !kurang(MK[k]).length); }
   function rencana() {
-    rapikan(); simpan('rencana', R);
-    const sisa = DATA.mk.filter(m => !R.lulus.includes(m.k) && sksR(m)), bisa = sisa.filter(m => !kurang(m).length), belum = sisa.filter(m => kurang(m).length);
+    aturGanti(); rapikan(); simpan('rencana', R);
+    const semuaR = daftarR(), sisa = semuaR.filter(m => !R.lulus.includes(m.k)), bisa = sisa.filter(m => !kurang(m).length), belum = sisa.filter(m => kurang(m).length);
     const tot = jml(R.ambil), batas = batasR(), sudah = jml(R.lulus), tr = DATA.trek.find(t => t.id === R.trek);
     const op = (l, v) => l.map(([a, b]) => `<option value="${a}"${a == v ? ' selected' : ''}>${b}</option>`).join('');
     const terbuka = $$('details[open]', isi).map(d => d.dataset.d);
@@ -189,11 +202,12 @@
     isi.innerHTML = `<h1>Rencana studi</h1><p class="lead">Tandai mata kuliah yang sudah lulus, lalu lihat apa yang dapat diambil. Isian awal hanya contoh dan tersimpan di peramban Anda.</p>
       <div class="tiga"><label>Semester yang akan dijalani<select data-r="smt" data-f="r1">${op([1, 2, 3, 4, 5, 6, 7, 8].map(s => [s, 'Semester ' + s]), R.smt)}</select></label>
       <label>IPS semester sebelumnya<select data-r="ips" data-f="r2">${op([[24, '3,00–4,00 (maks. 24 SKS)'], [21, '2,50–2,99 (maks. 21 SKS)'], [18, '2,00–2,49 (maks. 18 SKS)'], [15, '1,50–1,99 (maks. 15 SKS)'], [12, '0,00–1,49 (maks. 12 SKS)']], R.ips)}</select></label>
-      <label>Pola semester 7 dan 8<select data-r="pola" data-f="r3">${op([['A', 'Pola A: mata kuliah pilihan'], ['B', 'Pola B: Magang II penuh']], R.pola)}</select></label></div>
+      <label>Pola semester 7 dan 8<select data-r="pola" data-f="r3">${op([['A', 'Pola A: mata kuliah pilihan'], ['B', 'Pola B: Magang II penuh']], R.pola)}</select></label>
+      <label>Paket Magang I<select data-r="magang" data-f="r4">${op(DATA.paket.map(p => [p.sks, `${p.sks} SKS${p.mk ? ` + ${p.mk} MK pilihan` : p.sks === 18 ? ' (acuan)' : ''}`]), R.magang)}</select></label></div>
       <div class="baris" style="margin:14px 0 26px"><button type="button" data-aksi="tandai" data-f="a1">Tandai lulus semua semester sebelumnya</button><button type="button" data-aksi="ulang" data-f="a2">Kembalikan ke contoh</button></div>
       <div class="dua" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
-      <section class="panel"><h2>Sudah lulus</h2><p>${sudah} dari 144 SKS</p>${[1, 2, 3, 4, 5, 6, 7, 8].map(s => {
-        const l = DATA.mk.filter(m => m.smt === s && sksR(m));
+      <section class="panel"><h2>Sudah lulus</h2><p>${sudah} dari ${paketR().total} SKS</p>${[1, 2, 3, 4, 5, 6, 7, 8].map(s => {
+        const l = semuaR.filter(m => m.smt === s);
         return `<details data-d="${s}"${terbuka.includes(String(s)) ? ' open' : ''}><summary>Semester ${s}: ${l.filter(m => R.lulus.includes(m.k)).length} dari ${l.length}</summary>${l.map(m => `<label class="cek"><input type="checkbox" data-lulus="${m.k}" data-f="l${m.k}"${R.lulus.includes(m.k) ? ' checked' : ''}><span>${m.k} ${esc(namaR(m))}</span>${sksR(m)} SKS</label>`).join('')}</details>`;
       }).join('')}</section>
       <section class="panel"><h2>Dapat diambil</h2><div class="total" aria-live="polite"><b>${tot}</b> dari maksimal ${batas} SKS${tot > batas ? `<br><span class="lebih">Melebihi batas ${tot - batas} SKS</span>` : ''}</div>
@@ -208,21 +222,23 @@
       <dl class="fakta"><dt>Prospek profesi</dt><dd>${esc(tr.prof)}</dd><dt>Okupasi awal</dt><dd>${tr.awal.map(esc).join('<br>')}</dd><dt>Okupasi lanjut</dt><dd>${tr.lanjut.map(esc).join('<br>')}</dd></dl>
       ${R.pola === 'A' ? `<h3>Empat mata kuliah pilihan, 12 SKS</h3><div class="tiga">${R.p7.map((k, i) => `<label>Semester 7, pilihan ${i + 1}<select data-p7="${i}" data-f="p${i}">${pilOp(k, 7)}</select></label>`).join('')}<label>Semester 8<select data-p8 data-f="p8">${pilOp(R.p8, 8)}</select></label></div>
       ${ganda ? '<p class="lebih" style="margin-top:12px">Ada mata kuliah pilihan yang sama. Pilih tiga yang berbeda untuk semester 7.</p>' : ''}
-      <div class="kartu" style="margin:16px 0">${[...new Set([...R.p7, R.p8])].map(k => kartu(MK[k])).join('')}</div><p><b>Profesi terkait:</b> ${esc(profil.join(', '))}.</p>` : '<p>Pada pola B, 12 SKS blok pilihan diisi Magang II penuh di semester 7. Semester 7 berjumlah 17 SKS dan semester 8 berisi Tugas Akhir 6 SKS.</p>'}</section>`;
+      <div class="kartu" style="margin:16px 0">${[...new Set([...R.p7, R.p8])].map(k => kartu(MK[k])).join('')}</div><p><b>Profesi terkait:</b> ${esc(profil.join(', '))}.</p>` : '<p>Pada pola B, 12 SKS blok pilihan diisi Magang II penuh di semester 7. Semester 7 berisi 17 SKS dan semester 8 berisi Tugas Akhir 6 SKS, belum termasuk MK pilihan pengganti Magang I.</p>'}
+      ${R.ganti.length ? `<h3>MK pilihan pengganti Magang I, ${R.ganti.length * 3} SKS</h3><p>Paket Magang I ${R.magang} SKS dilengkapi ${R.ganti.length} mata kuliah di luar blok pilihan.</p><div class="tiga">${R.ganti.map((k, i) => `<label>Pengganti ${i + 1}<select data-ganti="${i}" data-f="g${i}">${op(DATA.pil.filter(p => p.k === k || !R.ganti.includes(p.k) && !(R.pola === 'A' && [...R.p7, R.p8].includes(p.k))).map(p => [p.k, `${p.k} ${esc(p.n)} (smt ${p.smt})`]), k)}</select></label>`).join('')}</div>` : ''}</section>`;
   }
   function isiOtomatis() {
     R.ambil = []; let t = 0;
-    for (const m of DATA.mk) if (m.smt <= R.smt && !R.lulus.includes(m.k) && sksR(m) && !kurang(m).length && t + sksR(m) <= batasR()) { R.ambil.push(m.k); t += sksR(m); }
+    for (const m of daftarR()) if (m.smt <= R.smt && !R.lulus.includes(m.k) && !kurang(m).length && t + sksR(m) <= batasR()) { R.ambil.push(m.k); t += sksR(m); }
   }
 
   /* ---------- Hitung capaian ---------- */
   const contoh = () => [{ k: 'MK04', s: { CPMK071: 80, CPMK073: 70 } }, { k: 'MK18', s: { CPMK072: 60 } }];
   let H = ambil('hitung', null) || contoh();
+  const sksH = h => h.sks || MK[h.k].sks;     // Magang I memakai SKS paket yang diambil
   function hitung() {
     isi.innerHTML = `<h1>Hitung capaian</h1><p class="lead">Masukkan skor CPMK (0–100) dari beberapa mata kuliah. Capaian CPL dihitung dengan rumus di <a href="#bab-16-4">Bab 16</a>. Isian awal hanya contoh.</p>${USULAN}
       <div class="dua" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))"><div>
       <div class="baris"><select id="tambah" data-f="h0" aria-label="Mata kuliah yang ditambahkan">${semua.filter(m => !H.some(h => h.k === m.k) && m.k !== 'MK39' && m.k !== 'MK42').map(m => `<option value="${m.k}">${m.k} ${esc(pendek(m))}</option>`).join('')}</select><button type="button" class="utama" data-aksi="tambah" data-f="h1">Tambah</button><button type="button" data-aksi="kosong" data-f="h2">Kosongkan</button></div>
-      ${H.map((h, i) => { const m = MK[h.k]; return `<section class="panel" style="margin-top:14px"><div class="baris" style="justify-content:space-between"><h3 style="margin:0"><a href="#${m.k.toLowerCase()}">${m.k}</a> ${esc(pendek(m))}, ${m.sks} SKS</h3><button type="button" data-hapus="${i}" aria-label="Hapus ${m.k}">Hapus</button></div><p data-nilai="${i}"></p>${m.c.map(x => `<label class="skor"><span><b>${x.cpmk}</b> (${x.cpl}, bobot ${x.b}%)<br>${esc(CPMK[x.cpmk].d)}</span><input type="number" min="0" max="100" step="any" inputmode="decimal" data-h="${i}" data-c="${x.cpmk}" value="${h.s[x.cpmk] ?? ''}" aria-label="Skor ${x.cpmk} ${m.k}"></label>`).join('')}</section>`; }).join('') || '<p style="margin-top:14px">Belum ada mata kuliah. Pilih satu lalu tekan Tambah.</p>'}
+      ${H.map((h, i) => { const m = MK[h.k]; return `<section class="panel" style="margin-top:14px"><div class="baris" style="justify-content:space-between"><h3 style="margin:0"><a href="#${m.k.toLowerCase()}">${m.k}</a> ${esc(pendek(m))}${h.k === 'MK38' ? '' : `, ${m.sks} SKS`}</h3>${h.k === 'MK38' ? `<label>Paket <select data-hsks="${i}" data-f="hs">${DATA.paket.map(p => `<option value="${p.sks}"${p.sks === sksH(h) ? ' selected' : ''}>${p.sks} SKS</option>`).join('')}</select></label>` : ''}<button type="button" data-hapus="${i}" aria-label="Hapus ${m.k}">Hapus</button></div><p data-nilai="${i}"></p>${m.c.map(x => `<label class="skor"><span><b>${x.cpmk}</b> (${x.cpl}, bobot ${x.b}%)<br>${esc(CPMK[x.cpmk].d)}</span><input type="number" min="0" max="100" step="any" inputmode="decimal" data-h="${i}" data-c="${x.cpmk}" value="${h.s[x.cpmk] ?? ''}" aria-label="Skor ${x.cpmk} ${m.k}"></label>`).join('')}</section>`; }).join('') || '<p style="margin-top:14px">Belum ada mata kuliah. Pilih satu lalu tekan Tambah.</p>'}
       </div><section class="panel" id="hc" aria-live="polite"></section></div>`;
     hasilHitung();
   }
@@ -231,13 +247,13 @@
     const sah = v => typeof v === 'number' && v >= 0 && v <= 100, at = {}, ba = {}, dari = {};
     H.forEach((h, i) => {
       const m = MK[h.k]; let n = 0, w = 0;
-      for (const x of m.c) { const v = h.s[x.cpmk]; if (!sah(v)) continue; n += x.b * v; w += x.b; at[x.cpl] = (at[x.cpl] || 0) + m.sks * x.b * v; ba[x.cpl] = (ba[x.cpl] || 0) + m.sks * x.b; (dari[x.cpl] ??= new Set()).add(m.k); }
+      for (const x of m.c) { const v = h.s[x.cpmk]; if (!sah(v)) continue; n += x.b * v; w += x.b; at[x.cpl] = (at[x.cpl] || 0) + sksH(h) * x.b * v; ba[x.cpl] = (ba[x.cpl] || 0) + sksH(h) * x.b; (dari[x.cpl] ??= new Set()).add(m.k); }
       const na = n / 100, kat = na >= 80 ? 'sangat baik' : na >= 65 ? 'baik' : na >= 50 ? 'cukup' : 'kurang';
       $(`[data-nilai="${i}"]`).textContent = w === 100 ? `Nilai akhir ${angka(na, 2)}, kategori ${kat}.` : `Skor terisi untuk ${w}% bobot. Nilai akhir muncul setelah semua skor diisi.`;
     });
     $('#hc').innerHTML = `<h2>Capaian CPL</h2>${DATA.cpl.map(c => ba[c.k] ? `<div class="hasil"><b>${c.k}</b><span class="ukur" style="height:14px"><i style="width:${at[c.k] / ba[c.k]}%"></i></span><span class="kanan">${angka(at[c.k] / ba[c.k])}</span></div>` : `<div class="hasil" style="color:var(--redup)"><span>${c.k}</span><span>Belum ada skor</span><span></span></div>`).join('')}
       <p class="rumus" style="margin-top:16px">Capaian CPL = Σ (SKS × bobot CPMK × skor CPMK) ÷ Σ (SKS × bobot CPMK)</p>
-      <p>Hasil ini adalah capaian sementara dari mata kuliah yang dimasukkan, bukan nilai resmi.</p>`;
+      <p>SKS yang dihitung adalah SKS yang benar-benar diambil, termasuk paket Magang I.</p><p>Hasil ini adalah capaian sementara dari mata kuliah yang dimasukkan, bukan nilai resmi.</p>`;
   }
 
   /* ---------- Ekuivalensi Kurikulum 2022 ---------- */
@@ -269,7 +285,7 @@
       const penuh = sks(kode), d = Math.min(n, penuh);
       kode.forEach(k => terpakai.add(k));
       if (d) h.penuh.push({ t: kode, sks: d, asal: nama, ket: `Diakui ${d} dari ${penuh} SKS` });
-      if (penuh > d) h.sisa.push({ t: kode, sks: penuh - d, ket: d ? `Sisa dari ${penuh} SKS` : '' });
+      if (penuh > d) h.sisa.push({ t: kode, sks: penuh - d, ket: !d ? '' : `Sisa dari ${penuh} SKS` + (kode[0] === 'MK38' && d >= 12 ? '. Dapat diganti MK pilihan menurut paket Magang I' : '') });
       if (n > penuh) h.lebih.push({ asal: nama, sks: n - penuh });
     };
     if (magang) bagi(['MK38'], magang, 'Magang');
@@ -438,7 +454,7 @@
     else if (d.treklaci) { trekLaci = d.treklaci; const s = laci.scrollTop; bukaMK('MK37'); laci.scrollTop = s; $(`[data-treklaci="${trekLaci}"]`).focus({ preventScroll: true }); }
     else if (d.trek) { const t = DATA.trek.find(x => x.id === d.trek); Object.assign(R, { trek: t.id, p7: [...t.p7], p8: t.p8[0] }); ulang(rencana); }
     else if (d.hapus) { H.splice(+d.hapus, 1); hitung(); $('#tambah').focus({ preventScroll: true }); }
-    else if (d.aksi === 'tandai') { R.lulus = DATA.mk.filter(m => m.smt < R.smt).map(m => m.k); ulang(rencana); }
+    else if (d.aksi === 'tandai') { R.lulus = daftarR().filter(m => m.smt < R.smt).map(m => m.k); ulang(rencana); }
     else if (d.aksi === 'ulang') { R = awalRencana(); ulang(rencana); }
     else if (d.aksi === 'isi') { isiOtomatis(); ulang(rencana); }
     else if (d.aksi === 'tambah') { const k = $('#tambah').value; if (k) H.push({ k, s: {} }); ulang(hitung); }
@@ -459,6 +475,8 @@
     else if (d.e22) { const a = asal22.find(x => x.id === d.e22); if (e.target.checked) E[a.id] = a.k ? a.k[0] : a.r[0]; else delete E[a.id]; ulang(ekuivalensi); }
     else if (d.esks) { const a = asal22.find(x => x.id === d.esks); E[a.id] = a.r ? Math.min(a.r[1], Math.max(a.r[0], Math.round(+v) || a.r[0])) : +v; ulang(ekuivalensi); }
     else if (d.p7) { R.p7[+d.p7] = v; ulang(rencana); }
+    else if (d.ganti) { R.ganti[+d.ganti] = v; ulang(rencana); }
+    else if (d.hsks) { H[+d.hsks].sks = +v; simpan('hitung', H); hasilHitung(); }
     else if ('p8' in d) { R.p8 = v; ulang(rencana); }
     else if (e.target.id === 'ke-bab') location.hash = v;
   });
