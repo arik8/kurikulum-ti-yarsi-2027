@@ -4,7 +4,7 @@ const DATA = {
 {
 "k": "PL01",
 "u": "Sikap",
-"d": "Lulusan menjadi profesional Muslim yang Smart, Compassionate, dan Reliable, beretika, serta belajar sepanjang hayat."
+"d": "Lulusan menjadi profesional Muslim yang Smart, Compassionate, dan Reliable, beretika, adaptif, serta belajar sepanjang hayat."
 },
 {
 "k": "PL02",
@@ -19,7 +19,7 @@ const DATA = {
 {
 "k": "PL04",
 "u": "Keterampilan khusus",
-"d": "Lulusan mampu mendesain, mengimplementasikan, dan mengevaluasi solusi cerdas yang aman di bidang rekayasa perangkat lunak, kecerdasan buatan, atau sistem terdistribusi, khususnya untuk kesehatan dan masyarakat."
+"d": "Lulusan mampu mendesain, mengimplementasikan, dan mengevaluasi solusi cerdas yang aman di bidang rekayasa perangkat lunak, kecerdasan buatan dan data, atau sistem terdistribusi, khususnya untuk kesehatan dan masyarakat."
 }
 ],
 "cpl": [
@@ -84,7 +84,7 @@ const DATA = {
 {
 "k": "CPL07",
 "r": "Keterampilan umum",
-"d": "Mampu berkomunikasi dalam bahasa Inggris, berkolaborasi antarbudaya, dan belajar sepanjang hayat sebagai Muslim yang menjadi bagian dari warga global.",
+"d": "Mampu berkomunikasi dalam bahasa Inggris, berkolaborasi antarbudaya, beradaptasi terhadap perubahan, dan belajar sepanjang hayat sebagai Muslim yang menjadi bagian dari warga global.",
 "pl": [
 "PL01",
 "PL03"
@@ -94,7 +94,7 @@ const DATA = {
 {
 "k": "CPL08",
 "r": "Keterampilan khusus",
-"d": "Mampu mengimplementasikan kebutuhan komputasi dengan metode, algoritma, dan kecerdasan artifisial yang sesuai serta bertanggung jawab.",
+"d": "Mampu mengolah data dan mengimplementasikan kebutuhan komputasi dengan metode, algoritma, dan kecerdasan artifisial yang sesuai, serta memverifikasi hasilnya secara bertanggung jawab.",
 "pl": [
 "PL02",
 "PL04"
@@ -113,7 +113,7 @@ const DATA = {
 {
 "k": "CPL10",
 "r": "Keterampilan khusus",
-"d": "Mampu mendesain dan mengevaluasi solusi komputasi multiplatform yang aman, andal, dan memenuhi kebutuhan pengguna di dalam atau luar negeri.",
+"d": "Mampu mendesain dan mengevaluasi solusi komputasi multiplatform dan terdistribusi yang aman, andal, dan memenuhi kebutuhan pengguna di dalam atau luar negeri.",
 "pl": [
 "PL04"
 ],
@@ -239,7 +239,7 @@ const DATA = {
 {
 "k": "CPMK073",
 "cpl": "CPL07",
-"d": "Mampu berkolaborasi antarbudaya dan belajar mandiri sepanjang hayat"
+"d": "Mampu berkolaborasi antarbudaya, beradaptasi dengan teknologi atau situasi baru, dan belajar mandiri sepanjang hayat"
 },
 {
 "k": "CPMK081",
@@ -249,7 +249,7 @@ const DATA = {
 {
 "k": "CPMK082",
 "cpl": "CPL08",
-"d": "Mampu mengimplementasikan dan mengevaluasi model kecerdasan artifisial secara bertanggung jawab"
+"d": "Mampu mengimplementasikan dan mengevaluasi model dan agen kecerdasan artifisial secara bertanggung jawab"
 },
 {
 "k": "CPMK083",
@@ -259,7 +259,7 @@ const DATA = {
 {
 "k": "CPMK084",
 "cpl": "CPL08",
-"d": "Mampu menerapkan praktik rekayasa modern: version control, pengujian, CI/CD, dan AI-assisted development"
+"d": "Mampu menerapkan praktik rekayasa modern: version control, pengujian, CI/CD, dan AI-assisted development beserta verifikasi hasilnya"
 },
 {
 "k": "CPMK091",
@@ -274,7 +274,7 @@ const DATA = {
 {
 "k": "CPMK101",
 "cpl": "CPL10",
-"d": "Mampu merancang arsitektur solusi multiplatform"
+"d": "Mampu merancang arsitektur solusi multiplatform dan terdistribusi"
 },
 {
 "k": "CPMK102",
