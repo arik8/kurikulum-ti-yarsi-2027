@@ -113,7 +113,7 @@ const DATA = {
 {
 "k": "CPL10",
 "r": "Keterampilan khusus",
-"d": "Mampu mendesain dan mengevaluasi solusi komputasi multiplatform dan terdistribusi yang aman, andal, dan memenuhi kebutuhan pengguna di dalam atau luar negeri.",
+"d": "Mampu mendesain dan mengevaluasi solusi komputasi multiplatform yang aman, andal, dan memenuhi kebutuhan pengguna di dalam atau luar negeri.",
 "pl": [
 "PL04"
 ],
@@ -274,7 +274,7 @@ const DATA = {
 {
 "k": "CPMK101",
 "cpl": "CPL10",
-"d": "Mampu merancang arsitektur solusi multiplatform dan terdistribusi"
+"d": "Mampu merancang arsitektur solusi multiplatform"
 },
 {
 "k": "CPMK102",
