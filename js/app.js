@@ -37,6 +37,7 @@
       <div class="peta">${smt}</div>${legenda()}
       <h2>Jelajahi panduan</h2>
       <div class="pintu">
+        <a href="#profil"><b>Lihat profil dan karier</b><span>Empat profil lulusan, contoh profesi, dan jenjang karier setiap trek.</span></a>
         <a href="#capaian"><b>Telusuri capaian</b><span>Dari profil lulusan ke CPL, CPMK, dan mata kuliah pembentuknya.</span></a>
         <a href="#katalog"><b>Cari mata kuliah</b><span>Seluruh mata kuliah wajib dan pilihan, lengkap dengan Sub-CPMK.</span></a>
         <a href="#rencana"><b>Susun rencana studi</b><span>Periksa prasyarat, batas SKS, trek, dan blok pilihan.</span></a>
@@ -65,6 +66,41 @@
       const n = DATA.mk.filter(m => bobot(m, sorot)).length;
       ket.innerHTML = `<b>${sorot}.</b> ${esc(CPL[sorot].d)} Dibentuk di ${n} mata kuliah. <a href="#${sorot.toLowerCase()}">Lihat rinciannya</a>`;
     } else ket.textContent = !matchMedia('(hover: hover)').matches ? 'Angka di kanan kotak adalah SKS. Ketuk kotak untuk membuka rinciannya.' : 'Arahkan penunjuk ke mata kuliah untuk melihat prasyarat (garis penuh) dan lanjutannya (garis putus). Angka di kanan kotak adalah SKS.';
+  }
+
+  /* ---------- Profil lulusan dan prospek karier ---------- */
+  // Okupasi per trek diambil dari DATA; baris lintas trek dan contoh profesi dibaca dari Tabel 4.3 dan 5.2 buku supaya selalu sama.
+  function karier() {
+    const tabel = (idBab, id) => {
+      const d = new DOMParser().parseFromString(BUKU.find(b => b.id === idBab).h, 'text/html');
+      return $$('tbody tr', d.getElementById(id).nextElementSibling).map(r => [...r.children].map(c => c.innerHTML.split(/<br\s*\/?>/).map(x => { const e = d.createElement('i'); e.innerHTML = x; return e.textContent.trim(); })));
+    };
+    const okupasi = tabel('bab-4', 'tabel-4-3'), profesi = tabel('bab-5', 'tabel-5-2').map(r => ({ n: r[0][0], prof: r[1][0].split(', ') }));
+    const lintas = okupasi.find(r => r[0][0].startsWith('Semua trek'));
+    return {
+      trek: DATA.trek.map((t, i) => ({ n: t.n, prof: [...new Set([...t.prof.split(', '), ...profesi[i].prof])], awal: t.awal, lanjut: t.lanjut, pil: [...t.p7, ...t.p8] })),
+      lintas: { n: lintas[0][0], awal: lintas[1], lanjut: lintas[2] },
+      lain: profesi.slice(DATA.trek.length)
+    };
+  }
+  // 'TIK.DSC0502 Analis Data Muda (5)' menjadi nama okupasi dan level KKNI.
+  const okup = s => { const m = s.match(/^(?:TIK\.\S+\s+)?(.*?)\s*\((\d)\)$/); return m ? { n: m[1], l: m[2] } : { n: s, l: '' }; };
+  function profil() {
+    const K = karier();
+    const daftar = l => `<ul class="okupasi">${l.map(okup).map(o => `<li><span>${esc(o.n)}</span>${o.l ? `<small>KKNI ${o.l}</small>` : ''}</li>`).join('')}</ul>`;
+    const jenjang = t => `<div class="jenjang"><div><h4>Jabatan awal</h4>${daftar(t.awal)}</div><div><h4>Jenjang karier</h4>${daftar(t.lanjut)}</div></div>`;
+    const profesi = l => `<p>${l.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</p>`;
+    isi.innerHTML = `<h1>Profil lulusan dan prospek karier</h1><p class="lead">${BUKU.find(b => b.id === 'bab-5').lead}</p>
+      <h2>${DATA.pl.length === 4 ? 'Empat' : DATA.pl.length} profil lulusan</h2>
+      <div class="profil">${DATA.pl.map(p => `<section class="panel"><h3>${esc(p.u)} <small>${p.k}</small></h3><p>${esc(p.d)}</p><p class="cplpl">Dibentuk lewat ${DATA.cpl.filter(c => c.pl.includes(p.k)).map(c => `<a href="#${c.k.toLowerCase()}">${c.k}</a>`).join(', ')}</p></section>`).join('')}</div>
+      <h2>Prospek karier menurut trek</h2>
+      <p>Jabatan awal dan jenjang karier diambil dari Peta Okupasi Nasional Bidang TIK 2025. KKNI menunjukkan level okupasi: level 5 dan 6 untuk jabatan awal, sedangkan jenjang karier umumnya level 7.</p>
+      <div class="karier">${K.trek.map(t => `<section class="panel"><h3>${esc(t.n)}</h3><h4>Contoh profesi</h4>${profesi(t.prof)}${jenjang(t)}
+        <details><summary>Mata kuliah pilihan yang mendukung</summary><ul class="dukung">${t.pil.map(k => `<li>${taut(MK[k])}<small>${esc(MK[k].prof)}</small></li>`).join('')}</ul></details></section>`).join('')}</div>
+      <h2>Terbuka untuk semua trek</h2>
+      <div class="karier"><section class="panel"><h3>Keamanan dan tata kelola</h3>${jenjang(K.lintas)}</section>
+      <section class="panel">${K.lain.map(x => `<h3>${esc(x.n)}</h3>${profesi(x.prof)}`).join('')}</section></div>
+      <p style="margin-top:18px">Peta Okupasi belum memuat okupasi khusus pengembang game, sehingga trek game memakai okupasi yang terdekat. Kode okupasi ada di <a href="#tabel-4-3">Tabel 4.3</a>, dan cara profil ini dirumuskan ada di <a href="#bab-5">Bab 5</a>.</p>${ajakan('Profil lulusan dan prospek karier')}`;
   }
 
   /* ---------- Capaian ---------- */
@@ -377,7 +413,11 @@
   let indeks;
   const polos = h => { const d = document.createElement('div'); d.innerHTML = h.replace(/<\/(p|td|th|li|h2)>/g, ' $&').replace(/<img[^>]*>/g, ''); return d.textContent.replace(/\s+/g, ' ').trim(); };
   function susunIndeks() {
+    const K = karier(), nama = l => l.map(o => okup(o).n).join(', ');
     indeks = [
+      ...DATA.pl.map(p => ({ g: 'Profil dan karier', h: 'profil', j: `${p.k} ${p.u}`, t: p.d })),
+      ...[...K.trek, K.lintas].map(t => ({ g: 'Profil dan karier', h: 'profil', j: `Prospek karier: ${t.n}`, t: [...(t.prof || []), nama(t.awal), nama(t.lanjut)].join(', ') })),
+      ...K.lain.map(x => ({ g: 'Profil dan karier', h: 'profil', j: `Prospek karier: ${x.n}`, t: x.prof.join(', ') })),
       ...semua.map(m => ({ g: 'Mata kuliah', h: m.k.toLowerCase(), j: `${m.k} ${m.n}`, t: `${m.d} ${m.en} ${m.c.flatMap(x => x.s).join('. ')}` })),
       ...DATA.cpl.map(c => ({ g: 'Capaian', h: c.k.toLowerCase(), j: `${c.k} ${c.r}`, t: c.d })),
       ...DATA.cpmk.map(c => ({ g: 'Capaian', h: c.cpl.toLowerCase(), j: `${c.k} (${c.cpl})`, t: c.d })),
@@ -394,7 +434,7 @@
     if (!indeks) susunIndeks();
     const tanda = s => { let o = esc(s); const re = new RegExp('(' + kata.map(w => esc(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'gi'); return o.split(/(&\w+;)/).map((p, i) => i % 2 ? p : p.replace(re, '<mark>$1</mark>')).join(''); };
     const l = indeks.filter(x => kata.every(w => x.lj.includes(w) || x.lt.includes(w))).map(x => ({ x, n: kata.reduce((a, w) => a + (x.lj.includes(w) ? 10 : 1), 0) + (x.lj.includes(q) ? 20 : 0) })).sort((a, b) => b.n - a.n);
-    out.innerHTML = l.length ? ['Mata kuliah', 'Capaian', 'Istilah', 'Isi buku'].map(g => {
+    out.innerHTML = l.length ? ['Mata kuliah', 'Profil dan karier', 'Capaian', 'Istilah', 'Isi buku'].map(g => {
       const r = l.filter(y => y.x.g === g); if (!r.length) return '';
       return `<h3>${g} (${r.length})</h3>` + r.slice(0, 8).map(({ x }) => { const i = Math.max(0, x.lt.indexOf(kata[0]) - 50); return `<a href="#${x.h}">${tanda(x.j)}<small>${i ? '… ' : ''}${tanda(x.t.slice(i, i + 150))}${x.t.length > i + 150 ? ' …' : ''}</small></a>`; }).join('');
     }).join('') : '<p style="margin:10px">Tidak ditemukan. Coba kata lain atau kode mata kuliah.</p>';
@@ -402,8 +442,8 @@
   const bukaCari = () => { if (!cari.open) cari.showModal(); $('#q').select(); tampilCari(); };
 
   /* ---------- Rute ---------- */
-  const halaman = { beranda, capaian, katalog, rencana, hitung, ekuivalensi, buku, ...(FORM && { saran }) };
-  const judul = { beranda: 'Peta kurikulum', capaian: 'Capaian', katalog: 'Mata kuliah', rencana: 'Rencana studi', hitung: 'Hitung capaian', ekuivalensi: 'Ekuivalensi', buku: 'Isi buku', saran: 'Saran dan masukan' };
+  const halaman = { beranda, profil, capaian, katalog, rencana, hitung, ekuivalensi, buku, ...(FORM && { saran }) };
+  const judul = { beranda: 'Peta kurikulum', profil: 'Profil lulusan dan prospek karier', capaian: 'Capaian', katalog: 'Mata kuliah', rencana: 'Rencana studi', hitung: 'Hitung capaian', ekuivalensi: 'Ekuivalensi', buku: 'Isi buku', saran: 'Saran dan masukan' };
   let kini = '';
   const ulang = fn => { const f = document.activeElement?.dataset?.f; fn(); if (f) $(`[data-f="${f}"]`)?.focus({ preventScroll: true }); };
   function rute() {
